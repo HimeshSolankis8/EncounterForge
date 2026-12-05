@@ -2,11 +2,9 @@
 
 
 #include "EncounterCharacterBase.h"
-<<<<<<< HEAD
-=======
 #include "EncounterForge\Components\DamageableComponent.h"
 #include "EncounterForge\Components\AttackComponent.h"
->>>>>>> 8292a6f (Added an Components to EncounterCharacterBaseAdd Unreal project)
+
 
 // Sets default values
 AEncounterCharacterBase::AEncounterCharacterBase()
@@ -14,16 +12,13 @@ AEncounterCharacterBase::AEncounterCharacterBase()
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-<<<<<<< HEAD
-=======
-
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
 	AttackComponent = CreateDefaultSubobject<UAttackComponent>(TEXT("AttackComponent"));
 
 
 
->>>>>>> 8292a6f (Added an Components to EncounterCharacterBaseAdd Unreal project)
+
 }
 
 // Called when the game starts or when spawned
