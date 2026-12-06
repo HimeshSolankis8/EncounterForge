@@ -25,4 +25,9 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 		
+public:
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damageable")
+	float Health = 100.0f;
+
 };

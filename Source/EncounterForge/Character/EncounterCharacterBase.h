@@ -26,8 +26,6 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-<<<<<<< HEAD
-=======
 public:
 
 	/**
@@ -40,5 +38,4 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	class UDamageableComponent* DamageableComponent;
 
->>>>>>> 8292a6f (Added an Components to EncounterCharacterBaseAdd Unreal project)
 };
