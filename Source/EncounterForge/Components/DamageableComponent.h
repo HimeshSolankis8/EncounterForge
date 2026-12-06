@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "EncounterForge/DataStructures/DamageInfo.h"
 #include "DamageableComponent.generated.h"
 
 
@@ -20,14 +21,54 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
+
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 		
-public:
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damageable")
+
+private:
+
+	UPROPERTY()
 	float Health = 100.0f;
+
+	UPROPERTY()
+	bool bIsDead = false;
+
+	UPROPERTY()
+	bool bShouldInterrupt = false;
+
+	UPROPERTY()
+	bool bIsInvincible = false;
+
+
+public:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes")
+	float MaxHealth = 100.0f;
+
+	
+
+	UFUNCTION(BlueprintPure)
+	FORCEINLINE float GetHealth() const { return Health/MaxHealth; }
+
+	UFUNCTION(BlueprintPure)
+	FORCEINLINE bool IsDead() const { return bIsDead; }
+
+	UFUNCTION(BlueprintCallable)
+	FORCEINLINE void SetShouldInterrupt(bool bCanInterrupt) { bShouldInterrupt = bCanInterrupt; }
+
+	UFUNCTION(BlueprintCallable)
+	FORCEINLINE void SetShouldInvincible(bool bShouldInvincible) { bIsInvincible = bShouldInvincible; }
+
+
+
+	UFUNCTION(BlueprintCallable)
+	bool TakeDamage(const struct FDamageInfo& DamageInfo);
+
+
+
 
 };

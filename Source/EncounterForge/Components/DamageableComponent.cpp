@@ -32,3 +32,8 @@ void UDamageableComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	// ...
 }
 
+bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
+{
+	return false;
+}
+
