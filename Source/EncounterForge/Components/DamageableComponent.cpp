@@ -12,8 +12,6 @@ UDamageableComponent::UDamageableComponent()
 
 	// ...
 
-	Health = MaxHealth;
-
 
 }
 
