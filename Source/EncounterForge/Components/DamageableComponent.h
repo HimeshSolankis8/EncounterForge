@@ -77,10 +77,14 @@ public:
 	UFUNCTION(BlueprintCallable)
 	FORCEINLINE void SetShouldInvincible(bool bShouldInvincible) { bIsInvincible = bShouldInvincible; }
 
-
+	
 
 	UFUNCTION(BlueprintCallable)
 	bool TakeDamage(const struct FDamageInfo& DamageInfo);
+
+	UFUNCTION(BlueprintCallable)
+	float DecreaseHealth(float Amount);
+
 
 
 

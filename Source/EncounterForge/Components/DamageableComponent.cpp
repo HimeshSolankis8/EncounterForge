@@ -12,7 +12,7 @@ UDamageableComponent::UDamageableComponent()
 
 	// ...
 
-
+	Health = MaxHealth;
 
 
 }
@@ -36,8 +36,47 @@ void UDamageableComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	// ...
 }
 
+
+
+//======================================================================================================================================================
+
 bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 {
-	return false;
+	// If the actor is dead or invincible, it cannot take damage
+	if (bIsDead || bIsInvincible) return false;
+
+	// Decrease health based on the damage amount
+	Health = DecreaseHealth(DamageInfo.DamageAmount);
+
+	// Check if the actor is dead after taking damage
+	if (Health <= 0.0f)
+	{
+		// Broadcast the OnDead event and set the actor as dead
+		bIsDead = true;
+		OnDead.Broadcast();
+	}	
+	else
+	{
+		// Broadcast the OnHitReceived event if the actor is not dead and can be interrupted
+		if (bShouldInterrupt || DamageInfo.CanInterrupt)
+		{
+			OnHitReceived.Broadcast(DamageInfo.ImpactPoint);
+		}
+	}
+
+	return true;
 }
 
+float UDamageableComponent::DecreaseHealth(float Amount)
+{
+	if (Amount <= 0.0f || bIsDead || bIsInvincible) return Health;
+
+	float NewHealth{0.0f};
+	
+	NewHealth = FMath::Clamp(Health - Amount, 0.0f, MaxHealth);
+
+	OnHealthChanged.Broadcast(Health / MaxHealth);
+	
+
+	return NewHealth;
+}
