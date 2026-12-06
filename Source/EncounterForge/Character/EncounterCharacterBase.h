@@ -28,7 +28,7 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-public:
+public: 
 
 	/**
 	* COMPONENTS
@@ -43,10 +43,29 @@ public:
 
 public: // Interface Implementations
 	
+	//=========================================================================================================================
 	/**
 	* Damageable Interface 
 	*/
 
+	// This function will be called when the character takes damage
 	virtual bool ITakeDamage_Implementation(const FDamageInfo& DamageInfo) override;
 
+	// Returns the current health percentage of the character
+	virtual float GetHealth_Implementation() const override;
+
+	// Returns true if the character is dead, false otherwise
+	virtual bool IsDead_Implementation() const override;
+
+	// Sets whether the character should be interrupted when taking damage and whether it should be invincible
+	virtual void SetShouldInterrupt_Implementation(bool bInShouldInterrupt) override;
+
+	virtual void SetShouldInvincible_Implementation(bool bInShouldInvincible) override;
+
+
+
+	//=========================================================================================================================
+	/**
+	* Attack Interface
+	*/
 };

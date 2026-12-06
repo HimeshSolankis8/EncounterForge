@@ -47,6 +47,11 @@ void AEncounterCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerI
 
 }
 
+
+
+
+
+
 // =============================================================================================================
 // -----------------Interface Implementations-----------------
 // =============================================================================================================
@@ -65,3 +70,36 @@ bool AEncounterCharacterBase::ITakeDamage_Implementation(const FDamageInfo& Dama
 	return false;
 }
 
+float AEncounterCharacterBase::GetHealth_Implementation() const
+{
+	if (DamageableComponent)
+	{
+		return DamageableComponent->GetHealth();
+	}
+	return 0.0f;
+}
+
+bool AEncounterCharacterBase::IsDead_Implementation() const
+{
+	if (DamageableComponent)
+	{
+		return DamageableComponent->IsDead();
+	}
+	return false;
+}
+
+void AEncounterCharacterBase::SetShouldInterrupt_Implementation(bool bInShouldInterrupt)
+{
+	if (DamageableComponent)
+	{
+		DamageableComponent->SetShouldInterrupt(bInShouldInterrupt);
+	}
+}
+
+void AEncounterCharacterBase::SetShouldInvincible_Implementation(bool bInShouldInvincible)
+{
+	if (DamageableComponent)
+	{
+		DamageableComponent->SetShouldInvincible(bInShouldInvincible);
+	}
+}
