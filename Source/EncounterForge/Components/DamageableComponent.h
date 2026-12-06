@@ -8,6 +8,11 @@
 #include "DamageableComponent.generated.h"
 
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealthChanged, float, Percentage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHitReceived, FVector, ImpactPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnDead);
+
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class ENCOUNTERFORGE_API UDamageableComponent : public UActorComponent
 {
@@ -16,6 +21,15 @@ class ENCOUNTERFORGE_API UDamageableComponent : public UActorComponent
 public:	
 	// Sets default values for this component's properties
 	UDamageableComponent();
+
+	UPROPERTY(BlueprintAssignable, Category = "Damageable")
+	FOnHealthChanged OnHealthChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "Damageable")
+	FOnHitReceived OnHitReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "Damageable")
+	FOnDead OnDead;
 
 protected:
 	// Called when the game starts

@@ -40,6 +40,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	class UDamageableComponent* DamageableComponent;
 
+	// Damageable Component Delegate Event Handlers
+	UFUNCTION(BlueprintNativeEvent)
+	void HandleOnHealthChanged(float Percentage);
+	virtual void HandleOnHealthChanged_Implementation(float Percentage);
+
+	UFUNCTION(BlueprintNativeEvent)
+	void HandleOnHitReceived(FVector ImpactPoint);
+	virtual void HandleOnHitReceived_Implementation(FVector ImpactPoint);
+
+	UFUNCTION(BlueprintNativeEvent)
+	void HandleOnDead();
+	virtual void HandleOnDead_Implementation();
+
 
 public: // Interface Implementations
 	

@@ -30,6 +30,16 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 void AEncounterCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
+
+
+	if (DamageableComponent)
+	{
+		// Bind the delegate events to the corresponding event handlers in this class
+		DamageableComponent->OnHealthChanged.AddDynamic(this, &AEncounterCharacterBase::HandleOnHealthChanged);
+		DamageableComponent->OnHitReceived.AddDynamic(this, &AEncounterCharacterBase::HandleOnHitReceived);
+		DamageableComponent->OnDead.AddDynamic(this, &AEncounterCharacterBase::HandleOnDead);
+	}
+
 	
 }
 
@@ -102,4 +112,33 @@ void AEncounterCharacterBase::SetShouldInvincible_Implementation(bool bInShouldI
 	{
 		DamageableComponent->SetShouldInvincible(bInShouldInvincible);
 	}
+}
+
+
+
+
+// =============================================================================================================
+// -----------------Component Delegate Events-----------------
+// =============================================================================================================
+
+/**
+* Damageable Component Delegate Event Handlers
+*/
+
+void AEncounterCharacterBase::HandleOnHealthChanged_Implementation(float Percentage)
+{
+	// Handle health change event here
+	
+}
+
+void AEncounterCharacterBase::HandleOnHitReceived_Implementation(FVector ImpactPoint)
+{
+	// Handle hit received event here
+	
+}
+
+void AEncounterCharacterBase::HandleOnDead_Implementation()
+{
+	// Handle death event here
+	
 }
