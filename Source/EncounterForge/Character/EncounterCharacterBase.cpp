@@ -4,6 +4,10 @@
 #include "EncounterCharacterBase.h"
 #include "EncounterForge\Components\DamageableComponent.h"
 #include "EncounterForge\Components\AttackComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimInstance.h"
 
 
 
@@ -141,4 +145,17 @@ void AEncounterCharacterBase::HandleOnDead_Implementation()
 {
 	// Handle death event here
 	
+	// Stop all montages when the character dies
+	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
+	{
+		AnimInstance->StopAllMontages(0.0f);
+	}
+
+	// Disable character movement when dead and Give the character physics simulation to ragdoll
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GetCharacterMovement()->StopMovementImmediately();
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	GetMesh()->SetSimulatePhysics(true);
+
+
 }

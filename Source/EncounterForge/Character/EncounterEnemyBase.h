@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "EncounterCharacterBase.h"
+#include "EncounterForge/Interfaces/ISmartEnemyAI.h"
 #include "EncounterEnemyBase.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase
+class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, public IISmartEnemyAI
 {
 	GENERATED_BODY()
 
@@ -33,6 +34,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<class USmartEnemyAiDefaultsPD> EnemyDefaults;
 	
+
+
+
+// =============================================================================================================
+// -----------------Interface Implementations-----------------
+// =============================================================================================================
+
+public: 
+
+	/**
+	* Smart Enemy AI Interface
+	*/
+
+
+
 	
 
 

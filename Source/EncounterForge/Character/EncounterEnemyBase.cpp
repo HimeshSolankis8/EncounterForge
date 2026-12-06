@@ -11,7 +11,6 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 void AEncounterEnemyBase::BeginPlay()
 {
 	Super::BeginPlay();
-
 }
 
 void AEncounterEnemyBase::Tick(float DeltaTime)

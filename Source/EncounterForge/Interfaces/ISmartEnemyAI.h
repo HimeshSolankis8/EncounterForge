@@ -22,4 +22,11 @@ class ENCOUNTERFORGE_API IISmartEnemyAI
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Smart Enemy AI")
+	class UBehaviorTree* GetBehaviorTree() const;
+
+	virtual UBehaviorTree* GetBehaviorTree_Implementation() const { return nullptr; }
+
+
 };
