@@ -4,10 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "EncounterForge/Interfaces/IAttack.h"
+#include "EncounterForge/Interfaces/IDamageable.h"
 #include "EncounterCharacterBase.generated.h"
 
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter
+class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public IIAttack, public IIDamageable
 {
 	GENERATED_BODY()
 
@@ -37,5 +39,14 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	class UDamageableComponent* DamageableComponent;
+
+
+public: // Interface Implementations
+	
+	/**
+	* Damageable Interface 
+	*/
+
+	virtual bool ITakeDamage_Implementation(const FDamageInfo& DamageInfo) override;
 
 };

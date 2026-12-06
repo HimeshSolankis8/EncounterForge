@@ -6,11 +6,16 @@
 #include "EncounterForge\Components\AttackComponent.h"
 
 
-// Sets default values
+
+// =============================================================================================================
+// -----------------Defaults/BeginPlay/Tick-----------------
+// =============================================================================================================
+
+
 AEncounterCharacterBase::AEncounterCharacterBase()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
@@ -21,7 +26,7 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 
 }
 
-// Called when the game starts or when spawned
+
 void AEncounterCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
@@ -40,5 +45,23 @@ void AEncounterCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerI
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+}
+
+// =============================================================================================================
+// -----------------Interface Implementations-----------------
+// =============================================================================================================
+
+
+/**
+* Damageable Interface
+*/
+
+bool AEncounterCharacterBase::ITakeDamage_Implementation(const FDamageInfo& DamageInfo)
+{
+	if (DamageableComponent)
+	{
+		return DamageableComponent->TakeDamage(DamageInfo);
+	}
+	return false;
 }
 
