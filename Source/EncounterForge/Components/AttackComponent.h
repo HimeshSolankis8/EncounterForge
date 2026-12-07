@@ -7,7 +7,11 @@
 #include "AttackComponent.generated.h"
 
 
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage);
+
+
+
+UCLASS( Blueprintable, BlueprintType, ClassGroup = (Custom), meta=(BlueprintSpawnableComponent) )
 class ENCOUNTERFORGE_API UAttackComponent : public UActorComponent
 {
 	GENERATED_BODY()
@@ -25,6 +29,60 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 
+public: // Stamina
 
+	UPROPERTY(BlueprintAssignable, Category = "Stamina")
+	FOnStaminaChanged OnStaminaChanged;
+
+	UPROPERTY()
+	float Stamina = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stamina")
+	float MaxStamina = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stamina")
+	float StaminaRegeneratePerSecond = 10.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stamina")
+	float StaminaRegenDelay = 2.0f;
+
+	// Timers for stamina regeneration
+	FTimerHandle StaminaRegenTimerHandle;
+
+	FTimerHandle StaminaRegenDelayTimerHandle;
+
+
+	UFUNCTION(Category = "Stamina")
+	void OnStaminaRegenTimerTick();
+
+	UFUNCTION(BlueprintCallable, Category = "Stamina")
+	void StartStaminaRegenTimer();
+
+	UFUNCTION(BlueprintCallable, Category = "Stamina")
+	void StopStaminaRegenTimers();
+
+	UFUNCTION(BlueprintCallable, Category = "Stamina")
+	void StartStaminaRegenDelayTimer();
+
+	// Function to modify stamina
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	FORCEINLINE float GetStamina() const { return Stamina/MaxStamina; }
+
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	FORCEINLINE bool HasEnoughStamina(float StaminaCost) const { return Stamina >= StaminaCost; }
+
+	UFUNCTION(Category = "Stamina")
+	FORCEINLINE float StaminaRegenRate() { return StaminaRegeneratePerSecond/30.0f; }
+
+	UFUNCTION(Category = "Stamina")
+	float IncreaseStamina(float Amount);
+
+	UFUNCTION(Category = "Stamina")
+	float DecreaseStamina(float Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Stamina")
+	bool UseStamina(float Amount);
+
+	
 		
 };
