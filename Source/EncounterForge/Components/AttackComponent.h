@@ -83,6 +83,51 @@ public: // Stamina
 	UFUNCTION(BlueprintCallable, Category = "Stamina")
 	bool UseStamina(float Amount);
 
+
+public: // Hit Traces
+
+	// Timer for Hit traces for Melee Attacks, also  consider double Melee.
+	FTimerHandle PrimaryHitTraceTimerHandle;
+	FTimerHandle SecondaryHitTraceTimerHandle;
+
+	UFUNCTION(BlueprintCallable, Category = "Hit Trace")
+	void OnHitTraceBegin();
+
+	UFUNCTION(BlueprintCallable, Category = "Hit Trace")
+	void OnHitTraceEnd();
+
+	UFUNCTION()
+	void PrimaryHitTraceTick();
+
+	UFUNCTION()
+	void SecondaryHitTraceTick();
+	 
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Hit Trace")
+	void OnHitTraceSuccess(const TArray<FHitResult>& HitResults);
+
+	virtual void OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
+	bool bEnableSecondaryHitTrace = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
+	float HitTraceRadius = 20.0f;
+
+public: // Helper
+
+	// Store hit actors to prevent multiple hits on the same actor during a single attack
+	UPROPERTY()
+	TArray<AActor*> HitActors;
+
+
+	UFUNCTION()
+	void PerformHitTrace(FVector Start, FVector End);
 	
+
+	
+
+
+
+
 		
 };

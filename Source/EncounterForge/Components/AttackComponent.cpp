@@ -4,6 +4,8 @@
 #include "AttackComponent.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
+#include "EncounterForge/Interfaces/IAttack.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 
 // =============================================================================================================
@@ -38,6 +40,14 @@ void UAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	// ...
 }
+
+
+
+
+
+
+
+
 
 // =============================================================================================================
 // -----------------Stamina Features-----------------
@@ -88,6 +98,7 @@ bool UAttackComponent::UseStamina(float Amount)
 	return true;
 }
 
+
 /**
 *  Stamina Regeneration Timer Setup
 */
@@ -124,4 +135,104 @@ void UAttackComponent::StartStaminaRegenDelayTimer()
 
 	// Start the stamina regeneration delay timer
 	GetWorld()->GetTimerManager().SetTimer(StaminaRegenDelayTimerHandle, this, &UAttackComponent::StartStaminaRegenTimer, StaminaRegenDelay, false);
+}
+
+
+
+
+
+
+// =============================================================================================================
+// -----------------Hit Trace Features-----------------
+// =============================================================================================================
+
+void UAttackComponent::OnHitTraceBegin()
+{
+	// Clear the HitActors array at the beginning of a new hit trace
+	HitActors.Empty();
+
+	GetWorld()->GetTimerManager().SetTimer(PrimaryHitTraceTimerHandle, this, &UAttackComponent::PrimaryHitTraceTick, 1.0f / 30.0f, true);
+
+	if (bEnableSecondaryHitTrace)
+	{
+		GetWorld()->GetTimerManager().SetTimer(SecondaryHitTraceTimerHandle, this, &UAttackComponent::SecondaryHitTraceTick, 1.0f / 30.0f, true);
+	}
+
+}
+
+void UAttackComponent::OnHitTraceEnd()
+{
+	// Clear the HitActors array at the end of a hit trace
+	HitActors.Empty();
+	GetWorld()->GetTimerManager().ClearTimer(PrimaryHitTraceTimerHandle);
+	GetWorld()->GetTimerManager().ClearTimer(SecondaryHitTraceTimerHandle);
+}
+
+void UAttackComponent::PrimaryHitTraceTick()
+{
+	// Check if the owner implements the IAttack interface
+	AActor* OwnerActor = GetOwner();
+	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UIAttack::StaticClass()))
+	{
+		// Get the tracing locations from the IAttack interface
+		FTracingLocation2V TracingLocation = IIAttack::Execute_GetPrimaryTracingLocation(OwnerActor);
+
+		// Perform the hit trace using the obtained tracing location
+		PerformHitTrace(TracingLocation.StartLocation, TracingLocation.EndLocation);
+	}
+}
+
+void UAttackComponent::SecondaryHitTraceTick()
+{
+	// Check if the owner implements the IAttack interface
+	AActor* OwnerActor = GetOwner();
+	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UIAttack::StaticClass()))
+	{
+		// Get the tracing locations from the IAttack interface
+		FTracingLocation2V TracingLocation = IIAttack::Execute_GetSecondaryTracingLocation(GetOwner());
+
+		// Perform the hit trace using the obtained tracing location
+		PerformHitTrace(TracingLocation.StartLocation, TracingLocation.EndLocation);
+	}
+
+}
+
+void UAttackComponent::PerformHitTrace(FVector Start, FVector End)
+{
+	// Define the object types to trace against (e.g., pawns and physics bodies)
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
+
+	// Define the actors to ignore during the trace
+	TArray<AActor*> IgnoredActors;
+	IgnoredActors.Add(GetOwner());
+
+	// Passing HitResults by reference to store the results
+	TArray<FHitResult> HitResults;
+
+	// Perform the Sphere Trace Multi by Channel
+	const bool bHit = UKismetSystemLibrary::SphereTraceMultiForObjects(
+		GetWorld(),
+		Start,
+		End,
+		HitTraceRadius,
+		ObjectTypes,
+		false, // bTraceComplex
+		IgnoredActors,
+		EDrawDebugTrace::ForDuration, // Change to ForDuration or Persistent for debugging
+		HitResults,
+		true // bIgnoreSelf
+	);
+
+	// If we hit something, process the results
+	if (bHit)
+	{
+		OnHitTraceSuccess(HitResults);
+	}
+}
+
+void UAttackComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults)
+{
+
 }

@@ -4,14 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "EncounterCharacterBase.h"
-#include "EncounterForge/Interfaces/ISmartEnemyAI.h"
 #include "EncounterEnemyBase.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, public IISmartEnemyAI
+class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase
 {
 	GENERATED_BODY()
 
