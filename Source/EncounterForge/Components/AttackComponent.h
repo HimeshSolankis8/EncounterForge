@@ -124,7 +124,14 @@ public: // Helper
 	void PerformHitTrace(FVector Start, FVector End);
 	
 
-	
+	UFUNCTION(BlueprintCallable, Category = "Helper")
+	float GetHitDirection(FVector ImpactPoint);
+
+	UFUNCTION(BlueprintCallable, Category = "Helper")
+	FName GetHitDirectionNameByAngle(float Angle);
+
+	UFUNCTION(BlueprintCallable, Category = "Helper")
+	FVector GetGroundLocation(TArray<AActor*> IgnoredActors);
 
 
 
