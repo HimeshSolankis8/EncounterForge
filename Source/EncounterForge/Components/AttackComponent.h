@@ -116,7 +116,7 @@ public: // Hit Traces
 public: // Helper
 
 	// Store hit actors to prevent multiple hits on the same actor during a single attack
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
 	TArray<AActor*> HitActors;
 
 
