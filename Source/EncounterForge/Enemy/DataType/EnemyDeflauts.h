@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "SmartEnemyAiDefaultsPD.generated.h"
+#include "EnemyDeflauts.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class ENCOUNTERFORGE_API USmartEnemyAiDefaultsPD : public UPrimaryDataAsset
+class ENCOUNTERFORGE_API UEnemyDeflauts : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 	

@@ -4,7 +4,7 @@
 #include "BaseCombatComponent.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
-#include "EncounterForge/Interfaces/IAttack.h"
+#include "EncounterForge/Combat/Combat.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 
@@ -172,10 +172,10 @@ void UBaseCombatComponent::PrimaryHitTraceTick()
 {
 	// Check if the owner implements the IAttack interface
 	AActor* OwnerActor = GetOwner();
-	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UIAttack::StaticClass()))
+	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UCombat::StaticClass()))
 	{
 		// Get the tracing locations from the IAttack interface
-		FTracingLocation2V TracingLocation = IIAttack::Execute_GetPrimaryTracingLocation(OwnerActor);
+		FTracingLocation2V TracingLocation = ICombat::Execute_GetPrimaryTracingLocation(OwnerActor);
 
 		// Perform the hit trace using the obtained tracing location
 		PerformHitTrace(TracingLocation.StartLocation, TracingLocation.EndLocation);
@@ -186,10 +186,10 @@ void UBaseCombatComponent::SecondaryHitTraceTick()
 {
 	// Check if the owner implements the IAttack interface
 	AActor* OwnerActor = GetOwner();
-	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UIAttack::StaticClass()))
+	if (OwnerActor && OwnerActor->GetClass()->ImplementsInterface(UCombat::StaticClass()))
 	{
 		// Get the tracing locations from the IAttack interface
-		FTracingLocation2V TracingLocation = IIAttack::Execute_GetSecondaryTracingLocation(GetOwner());
+		FTracingLocation2V TracingLocation = ICombat::Execute_GetSecondaryTracingLocation(GetOwner());
 
 		// Perform the hit trace using the obtained tracing location
 		PerformHitTrace(TracingLocation.StartLocation, TracingLocation.EndLocation);

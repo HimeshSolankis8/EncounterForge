@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EncounterForge/DataStructures/DamageInfo.h"
+#include "DamageInfo.h"
 #include "UObject/Interface.h"
 #include "IDamageable.generated.h"
 

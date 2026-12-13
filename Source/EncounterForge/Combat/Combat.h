@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
-#include "IAttack.generated.h"
+#include "Combat.generated.h"
 
 
 USTRUCT(BlueprintType)
@@ -21,7 +21,7 @@ struct FTracingLocation2V
 
 // This class does not need to be modified.
 UINTERFACE(MinimalAPI)
-class UIAttack : public UInterface
+class UCombat : public UInterface
 {
 	GENERATED_BODY()
 };
@@ -29,7 +29,7 @@ class UIAttack : public UInterface
 /**
  * 
  */
-class ENCOUNTERFORGE_API IIAttack
+class ENCOUNTERFORGE_API ICombat
 {
 	GENERATED_BODY()
 

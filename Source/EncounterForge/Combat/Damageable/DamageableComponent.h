@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "EncounterForge/DataStructures/DamageInfo.h"
+#include "DamageInfo.h"
 #include "DamageableComponent.generated.h"
 
 

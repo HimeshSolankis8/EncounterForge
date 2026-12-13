@@ -4,12 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "EncounterForge/Interfaces/IAttack.h"
-#include "EncounterForge/Interfaces/IDamageable.h"
+#include "EncounterForge/Combat/Combat.h"
+#include "EncounterForge/Combat/Damageable/IDamageable.h"
 #include "EncounterCharacterBase.generated.h"
 
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public IIAttack, public IIDamageable
+class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICombat, public IIDamageable
 {
 	GENERATED_BODY()
 
