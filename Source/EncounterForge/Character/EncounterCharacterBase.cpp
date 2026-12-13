@@ -3,7 +3,7 @@
 
 #include "EncounterCharacterBase.h"
 #include "EncounterForge\Components\DamageableComponent.h"
-#include "EncounterForge\Components\AttackComponent.h"
+#include "EncounterForge\Components\BaseCombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -22,8 +22,8 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 	PrimaryActorTick.bCanEverTick = false;
 
 	//Create Components
-	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
-	AttackComponent = CreateDefaultSubobject<UAttackComponent>(TEXT("AttackComponent"));
+	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableCompo"));
+	CombatComponent = CreateDefaultSubobject<UBaseCombatComponent>(TEXT("CombatCompo"));
 
 
 

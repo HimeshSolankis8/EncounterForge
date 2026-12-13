@@ -35,7 +35,7 @@ public:
 	*/
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
-	class UAttackComponent* AttackComponent;
+	class UBaseCombatComponent* CombatComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	class UDamageableComponent* DamageableComponent;

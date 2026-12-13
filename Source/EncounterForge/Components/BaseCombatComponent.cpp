@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AttackComponent.h"
+#include "BaseCombatComponent.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
 #include "EncounterForge/Interfaces/IAttack.h"
@@ -13,7 +13,7 @@
 // =============================================================================================================
 
 // Sets default values for this component's properties
-UAttackComponent::UAttackComponent()
+UBaseCombatComponent::UBaseCombatComponent()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
@@ -24,7 +24,7 @@ UAttackComponent::UAttackComponent()
 
 
 // Called when the game starts
-void UAttackComponent::BeginPlay()
+void UBaseCombatComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -34,7 +34,7 @@ void UAttackComponent::BeginPlay()
 
 
 // Called every frame
-void UAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UBaseCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
@@ -53,7 +53,7 @@ void UAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 // -----------------Stamina Features-----------------
 // =============================================================================================================
 
-float UAttackComponent::IncreaseStamina(float Amount)
+float UBaseCombatComponent::IncreaseStamina(float Amount)
 {
 	if (Amount <= 0.0f) return Stamina;
 
@@ -70,7 +70,7 @@ float UAttackComponent::IncreaseStamina(float Amount)
 	return Stamina;
 }
 
-float UAttackComponent::DecreaseStamina(float Amount)
+float UBaseCombatComponent::DecreaseStamina(float Amount)
 {
 	if (Stamina <= 0.0f || Amount <= 0.0f) return Stamina;
 
@@ -87,7 +87,7 @@ float UAttackComponent::DecreaseStamina(float Amount)
 	return Stamina;
 }
 
-bool UAttackComponent::UseStamina(float Amount)
+bool UBaseCombatComponent::UseStamina(float Amount)
 {
 	if (!HasEnoughStamina(Amount)) return false;
 
@@ -103,7 +103,7 @@ bool UAttackComponent::UseStamina(float Amount)
 *  Stamina Regeneration Timer Setup
 */
 
-void UAttackComponent::OnStaminaRegenTimerTick()
+void UBaseCombatComponent::OnStaminaRegenTimerTick()
 {
 	// If stamina is already at or above max, stop the timer
 	if (Stamina >= MaxStamina) StopStaminaRegenTimers();
@@ -113,13 +113,13 @@ void UAttackComponent::OnStaminaRegenTimerTick()
 
 }
 
-void UAttackComponent::StartStaminaRegenTimer()
+void UBaseCombatComponent::StartStaminaRegenTimer()
 {
 	// Start the stamina regeneration timer
-	GetWorld()->GetTimerManager().SetTimer(StaminaRegenTimerHandle, this, &UAttackComponent::OnStaminaRegenTimerTick, 1.0f / 30.0f, true);
+	GetWorld()->GetTimerManager().SetTimer(StaminaRegenTimerHandle, this, &UBaseCombatComponent::OnStaminaRegenTimerTick, 1.0f / 30.0f, true);
 }
 
-void UAttackComponent::StopStaminaRegenTimers()
+void UBaseCombatComponent::StopStaminaRegenTimers()
 {
 	// Stop the stamina regeneration timer
 	GetWorld()->GetTimerManager().ClearTimer(StaminaRegenTimerHandle);
@@ -128,13 +128,13 @@ void UAttackComponent::StopStaminaRegenTimers()
 	GetWorld()->GetTimerManager().ClearTimer(StaminaRegenDelayTimerHandle);
 }
 
-void UAttackComponent::StartStaminaRegenDelayTimer()
+void UBaseCombatComponent::StartStaminaRegenDelayTimer()
 {
 	// Stop the stamina regeneration timer if it's running
 	StopStaminaRegenTimers();
 
 	// Start the stamina regeneration delay timer
-	GetWorld()->GetTimerManager().SetTimer(StaminaRegenDelayTimerHandle, this, &UAttackComponent::StartStaminaRegenTimer, StaminaRegenDelay, false);
+	GetWorld()->GetTimerManager().SetTimer(StaminaRegenDelayTimerHandle, this, &UBaseCombatComponent::StartStaminaRegenTimer, StaminaRegenDelay, false);
 }
 
 
@@ -146,21 +146,21 @@ void UAttackComponent::StartStaminaRegenDelayTimer()
 // -----------------Hit Trace Features-----------------
 // =============================================================================================================
 
-void UAttackComponent::OnHitTraceBegin()
+void UBaseCombatComponent::OnHitTraceBegin()
 {
 	// Clear the HitActors array at the beginning of a new hit trace
 	HitActors.Empty();
 
-	GetWorld()->GetTimerManager().SetTimer(PrimaryHitTraceTimerHandle, this, &UAttackComponent::PrimaryHitTraceTick, 1.0f / 30.0f, true);
+	GetWorld()->GetTimerManager().SetTimer(PrimaryHitTraceTimerHandle, this, &UBaseCombatComponent::PrimaryHitTraceTick, 1.0f / 30.0f, true);
 
 	if (bEnableSecondaryHitTrace)
 	{
-		GetWorld()->GetTimerManager().SetTimer(SecondaryHitTraceTimerHandle, this, &UAttackComponent::SecondaryHitTraceTick, 1.0f / 30.0f, true);
+		GetWorld()->GetTimerManager().SetTimer(SecondaryHitTraceTimerHandle, this, &UBaseCombatComponent::SecondaryHitTraceTick, 1.0f / 30.0f, true);
 	}
 
 }
 
-void UAttackComponent::OnHitTraceEnd()
+void UBaseCombatComponent::OnHitTraceEnd()
 {
 	// Clear the HitActors array at the end of a hit trace
 	HitActors.Empty();
@@ -168,7 +168,7 @@ void UAttackComponent::OnHitTraceEnd()
 	GetWorld()->GetTimerManager().ClearTimer(SecondaryHitTraceTimerHandle);
 }
 
-void UAttackComponent::PrimaryHitTraceTick()
+void UBaseCombatComponent::PrimaryHitTraceTick()
 {
 	// Check if the owner implements the IAttack interface
 	AActor* OwnerActor = GetOwner();
@@ -182,7 +182,7 @@ void UAttackComponent::PrimaryHitTraceTick()
 	}
 }
 
-void UAttackComponent::SecondaryHitTraceTick()
+void UBaseCombatComponent::SecondaryHitTraceTick()
 {
 	// Check if the owner implements the IAttack interface
 	AActor* OwnerActor = GetOwner();
@@ -197,7 +197,7 @@ void UAttackComponent::SecondaryHitTraceTick()
 
 }
 
-void UAttackComponent::PerformHitTrace(FVector Start, FVector End)
+void UBaseCombatComponent::PerformHitTrace(FVector Start, FVector End)
 {
 	// Define the object types to trace against (e.g., pawns and physics bodies)
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
@@ -232,7 +232,7 @@ void UAttackComponent::PerformHitTrace(FVector Start, FVector End)
 	}
 }
 
-void UAttackComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults)
+void UBaseCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults)
 {
 }
 
@@ -243,7 +243,7 @@ void UAttackComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>
 
 
 
-float UAttackComponent::GetHitDirection(FVector ImpactPoint)
+float UBaseCombatComponent::GetHitDirection(FVector ImpactPoint)
 {
 	// Get Hit Direction Location form Impact Point and Owner Location
 
@@ -277,7 +277,7 @@ float UAttackComponent::GetHitDirection(FVector ImpactPoint)
 	return Angle;
 }
 
-FName UAttackComponent::GetHitDirectionNameByAngle(float Angle)
+FName UBaseCombatComponent::GetHitDirectionNameByAngle(float Angle)
 {
 	// Determine the hit direction based on the angle
 	if (Angle >= -45.0f && Angle <= 45.0f)
@@ -298,7 +298,7 @@ FName UAttackComponent::GetHitDirectionNameByAngle(float Angle)
 	}
 }
 
-FVector UAttackComponent::GetGroundLocation(TArray<AActor*> IgnoredActors)
+FVector UBaseCombatComponent::GetGroundLocation(TArray<AActor*> IgnoredActors)
 {
 	FVector OwnerLocation = GetOwner()->GetActorLocation();
 

@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "AttackComponent.generated.h"
+#include "BaseCombatComponent.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage);
@@ -12,13 +12,13 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage
 
 
 UCLASS( Blueprintable, BlueprintType, ClassGroup = (Custom), meta=(BlueprintSpawnableComponent) )
-class ENCOUNTERFORGE_API UAttackComponent : public UActorComponent
+class ENCOUNTERFORGE_API UBaseCombatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:	
 	// Sets default values for this component's properties
-	UAttackComponent();
+	UBaseCombatComponent();
 
 protected:
 	// Called when the game starts
