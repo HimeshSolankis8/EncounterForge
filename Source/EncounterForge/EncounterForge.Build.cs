@@ -9,7 +9,8 @@ public class EncounterForge : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", 
-										/* For AI */		"AIModule","GameplayTasks", "NavigationSystem" });
+										/* For AI */		"AIModule","GameplayTasks", "NavigationSystem",
+                                                            "AnimGraphRuntime"});
 
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
