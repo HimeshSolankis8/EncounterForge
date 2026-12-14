@@ -2,6 +2,8 @@
 
 
 #include "EncounterForge/Combat/AOE/BaseAOE.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "DrawDebugHelpers.h"
 
 // Sets default values
 ABaseAOE::ABaseAOE()
@@ -22,6 +24,36 @@ void ABaseAOE::BeginPlay()
 void ABaseAOE::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+}
+
+void ABaseAOE::SpawnAOESphere()
+{
+	if (DebugAOESphere) 
+	{
+		DrawDebugSphere(GetWorld(), GetActorLocation(), AOERadius, 12, FColor::Cyan);
+	}
+
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
+
+	TArray<AActor*> ActorsToIgnore;
+	if (IgnoreInstigator) { ActorsToIgnore.Add(GetInstigator()); }
+
+
+	TArray<AActor*> OutActors;
+
+	const bool bHit = UKismetSystemLibrary::SphereOverlapActors(
+		this,                                
+		GetActorLocation(),      
+		AOERadius,                               
+		ObjectTypes,
+		nullptr,
+		ActorsToIgnore, 
+		OutActors);
+
+	if (bHit) { OnAOESphereOverlapActors.Broadcast(OutActors); }
 
 }
 

@@ -43,8 +43,28 @@ bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 	// If the actor is dead or invincible, it cannot take damage
 	if (bIsDead || bIsInvincible) return false;
 
+	// if Receiver can Block this Coming Attack then do this all
+	if (bIsBlocking && DamageInfo.bCanBeBlocked)
+	{
+		OnBlocking.Broadcast(DamageInfo.bCanBeParried, DamageInfo.DamageCauser);
+
+		DecreaseBlockArmor(DamageInfo.DamageAmount * 0.3f);
+
+		if (BlockArmor <= 0.0f) 
+		{
+
+			bIsBlocking = false;
+
+			OnBlockCracked.Broadcast();
+
+			return true;
+	
+		}
+		return false;
+	}
+
 	// Decrease health based on the damage amount
-	Health = DecreaseHealth(DamageInfo.DamageAmount);
+	DecreaseHealth(DamageInfo.DamageAmount);
 
 	// Check if the actor is dead after taking damage
 	if (Health <= 0.0f)
@@ -56,7 +76,7 @@ bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 	else
 	{
 		// Broadcast the OnHitReceived event if the actor is not dead and can be interrupted
-		if (bShouldInterrupt || DamageInfo.CanInterrupt)
+		if (bShouldInterrupt || DamageInfo.bShouldForceInterrupt)
 		{
 			OnHitReceived.Broadcast(DamageInfo.ImpactPoint);
 		}
@@ -68,13 +88,44 @@ bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 float UDamageableComponent::DecreaseHealth(float Amount)
 {
 	if (Amount <= 0.0f || bIsDead || bIsInvincible) return Health;
-
-	float NewHealth{0.0f};
 	
-	NewHealth = FMath::Clamp(Health - Amount, 0.0f, MaxHealth);
+	Health = FMath::Clamp(Health - Amount, 0.0f, MaxHealth);
 
 	OnHealthChanged.Broadcast(Health / MaxHealth);
 	
 
-	return NewHealth;
+	return Health;
+}
+
+float UDamageableComponent::IncreaseHealth(float Amount)
+{
+	if (Amount <= 0.0f || bIsDead || bIsInvincible) return Health;
+
+	Health = FMath::Clamp(Health + Amount, 0.0f, MaxHealth);
+
+	OnHealthChanged.Broadcast(Health / MaxHealth);
+
+	return Health;
+}
+
+float UDamageableComponent::DecreaseBlockArmor(float Amount)
+{
+	if (bIsBlocking && Amount > 0.0f)
+	{
+		BlockArmor = FMath::Clamp(BlockArmor - Amount, 0.0f, MaxBlockArmor);
+
+		return BlockArmor;
+	}
+	return 0.0f;
+}
+
+float UDamageableComponent::IncreaseBlockArmor(float Amount)
+{
+	if (bIsBlocking && Amount > 0.0f)
+	{
+		BlockArmor = FMath::Clamp(BlockArmor + Amount, 0.0f, MaxBlockArmor);
+
+		return BlockArmor;
+	}
+	return 0.0f;
 }

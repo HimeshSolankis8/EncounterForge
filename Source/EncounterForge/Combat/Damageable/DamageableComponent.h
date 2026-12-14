@@ -10,7 +10,9 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealthChanged, float, Percentage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHitReceived, FVector, ImpactPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBlocking, bool, bCanBeParried, AActor*, DamageCauser);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnDead);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBlockCracked);
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -27,6 +29,12 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Damageable")
 	FOnHitReceived OnHitReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "Damageable")
+	FOnBlocking OnBlocking;
+
+	UPROPERTY(BlueprintAssignable, Category = "Damageable")
+	FOnBlockCracked OnBlockCracked;
 
 	UPROPERTY(BlueprintAssignable, Category = "Damageable")
 	FOnDead OnDead;
@@ -52,10 +60,18 @@ private:
 	bool bIsDead = false;
 
 	UPROPERTY()
+	float BlockArmor = 100.f;
+	
+	UPROPERTY()
+	bool bIsBlocking = false;
+
+	UPROPERTY()
 	bool bShouldInterrupt = false;
 
 	UPROPERTY()
 	bool bIsInvincible = false;
+
+	
 
 
 public:
@@ -63,10 +79,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes")
 	float MaxHealth = 100.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes")
+	float MaxBlockArmor = 100.0f;
+
 	
 
 	UFUNCTION(BlueprintPure)
 	FORCEINLINE float GetHealth() const { return Health/MaxHealth; }
+
+	UFUNCTION(BlueprintPure)
+	FORCEINLINE float GetBlockArmor() const { return BlockArmor / MaxBlockArmor; }
 
 	UFUNCTION(BlueprintPure)
 	FORCEINLINE bool IsDead() const { return bIsDead; }
@@ -84,6 +106,15 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	float DecreaseHealth(float Amount);
+
+	UFUNCTION(BlueprintCallable)
+	float IncreaseHealth(float Amount);
+
+	UFUNCTION(BlueprintCallable)
+	float DecreaseBlockArmor(float Amount);
+
+	UFUNCTION(BlueprintCallable)
+	float IncreaseBlockArmor(float Amount);
 
 
 

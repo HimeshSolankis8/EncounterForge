@@ -4,14 +4,22 @@
 
 #include "CoreMinimal.h"
 #include "EncounterForge/Character/EncounterCharacterBase.h"
+#include "DataType/EnemyDeflauts.h"
+#include "SmartEnemy.h"
 #include "EncounterEnemyBase.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase
+class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, public ISmartEnemy
 {
 	GENERATED_BODY()
+
+public:
+
+
+	UPROPERTY(EditAnywhere, Category = "Enemy")
+	TObjectPtr<UEnemyDeflauts> EnemySettings;
 	
 };
