@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "EnemyDeflauts.generated.h"
+#include "EnemyDefination.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class ENCOUNTERFORGE_API UEnemyDeflauts : public UPrimaryDataAsset
+class ENCOUNTERFORGE_API UEnemyDefination : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 	
@@ -45,6 +45,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
 	float MaxStamina{ 100.f };
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
+	float MaxBlockArmor{ 100.f };
 
 
 

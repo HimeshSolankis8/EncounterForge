@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "EncounterForge/Character/EncounterCharacterBase.h"
-#include "DataType/EnemyDeflauts.h"
+#include "DataType/EnemyDefination.h"
 #include "SmartEnemy.h"
 #include "EncounterEnemyBase.generated.h"
 
@@ -23,10 +23,20 @@ public:
 
 
 	UPROPERTY(EditAnywhere, Category = "Enemy")
-	TObjectPtr<UEnemyDeflauts> EnemySettings;
+	TObjectPtr<UEnemyDefination> EnemyDefination;
 
 	UFUNCTION(BlueprintCallable)
 	bool GetIsEnemyDead();
+
+	/**
+	*   Interface Functions
+	*/
+
+	virtual class UBehaviorTree* GetBehaviorTree();
+
+	virtual float SetMovementSpeed(EMovementSpeed MovementSpeed) override;
+
+	virtual FEnemyIdealRange GetEnemyIdealRange() override;
 
 	
 };

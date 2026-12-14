@@ -16,7 +16,7 @@ class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICo
 public:
 	// Sets default values for this character's properties
 	AEncounterCharacterBase();
-
+	 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

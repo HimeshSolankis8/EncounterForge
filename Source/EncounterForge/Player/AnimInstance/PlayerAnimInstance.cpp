@@ -4,6 +4,7 @@
 #include "EncounterForge/Player/AnimInstance/PlayerAnimInstance.h"
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "KismetAnimationLibrary.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 void UPlayerAnimInstance::NativeInitializeAnimation()
@@ -31,7 +32,7 @@ void UPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	GroundSpeed = Velocity.Size2D();
 
 	// Calc Direction of where the movement of Player heading towards
-	Direction = CalculateDirection(Velocity, PlayerChr->GetActorRotation());
+	Direction = UKismetAnimationLibrary::CalculateDirection(Velocity, PlayerChr->GetActorRotation());
 
 
 	// if MovementComponent isnt Valid, Dont Set Variables that are Depends on it

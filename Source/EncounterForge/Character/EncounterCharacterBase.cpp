@@ -22,8 +22,8 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 	PrimaryActorTick.bCanEverTick = false;
 
 	//Create Components
-	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableCompo"));
-	CombatComponent = CreateDefaultSubobject<UBaseCombatComponent>(TEXT("CombatCompo"));
+	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
+	CombatComponent = CreateDefaultSubobject<UBaseCombatComponent>(TEXT("CombatComponent"));
 
 
 

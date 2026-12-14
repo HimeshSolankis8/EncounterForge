@@ -4,6 +4,7 @@
 #include "EncounterForge/Enemy/AnimInstance/EnemyAnimInstance.h"
 #include "EncounterForge/Enemy/EncounterEnemyBase.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "KismetAnimationLibrary.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 void UEnemyAnimInstance::NativeInitializeAnimation()
@@ -30,7 +31,7 @@ void UEnemyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	GroundSpeed = Velocity.Size2D();
 
 	// Calc Direction of where the movement of Enemy heading towards
-	Direction = CalculateDirection(Velocity, EnemyChr->GetActorRotation());
+	Direction = UKismetAnimationLibrary::CalculateDirection(Velocity, EnemyChr->GetActorRotation());
 
 
 	// if MovementComponent isnt Valid, Dont Set Variables that are Depends on it
