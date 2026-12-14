@@ -17,9 +17,16 @@ class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, p
 	GENERATED_BODY()
 
 public:
+	AEncounterEnemyBase();
+
+public:
 
 
 	UPROPERTY(EditAnywhere, Category = "Enemy")
 	TObjectPtr<UEnemyDeflauts> EnemySettings;
+
+	UFUNCTION(BlueprintCallable)
+	bool GetIsEnemyDead();
+
 	
 };
