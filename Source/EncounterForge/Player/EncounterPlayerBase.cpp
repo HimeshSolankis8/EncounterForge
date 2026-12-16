@@ -5,14 +5,26 @@
 #include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "EnhancedInputComponent.h"
+
+
+
+
+
+
+// =============================================================================================================
+// -----------------Defaults/BeginPlay/Tick-----------------
+// =============================================================================================================
 
 AEncounterPlayerBase::AEncounterPlayerBase() 
 {
     // Components
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(GetRootComponent());
-    CameraBoom->TargetArmLength = 300.f;
+    CameraBoom->TargetArmLength = 400.f;
+    CameraBoom->SocketOffset = FVector(0.f, 50.f, 90.f);
 
     FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
     FollowCamera->SetupAttachment(CameraBoom);
@@ -22,9 +34,111 @@ AEncounterPlayerBase::AEncounterPlayerBase()
 void AEncounterPlayerBase::BeginPlay()
 {
     Super::BeginPlay();
+
+    if (GetPlayerCombatCompo())
+    {
+        // SetValues
+        GetPlayerCombatCompo()->DodgeTable = PlayerDefination->DodgeTable;
+        
+        // Delegates
+        GetPlayerCombatCompo()->OnActionStateChanged.AddDynamic(this, &AEncounterPlayerBase::OnActionStateChanged);
+    }
+
 }
 
-UPlayerCombatComponent* AEncounterPlayerBase::GetPlayerCombatCompo() const 
+// =============================================================================================================
+// ----------------- Inputs & Handles -----------------
+// =============================================================================================================
+
+void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    if (UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+    {
+        Input->BindAction(MoveForwardAction, ETriggerEvent::Triggered, this, &AEncounterPlayerBase::MoveForward);
+        Input->BindAction(MoveRightAction, ETriggerEvent::Triggered, this, &AEncounterPlayerBase::MoveRight);
+        Input->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AEncounterPlayerBase::MouseLook);
+        Input->BindAction(JumpSprintAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::JumpSprint);
+        Input->BindAction(DodgeAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::Dodge);
+        Input->BindAction(PrimaryAttackAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::PrimaryAttackStart);
+        Input->BindAction(HealingAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::Healing);
+        Input->BindAction(BlockParryAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::BlockStart);
+        Input->BindAction(BlockParryAction, ETriggerEvent::Canceled, this, &AEncounterPlayerBase::BlockEnd);
+        Input->BindAction(BlockParryAction, ETriggerEvent::Completed, this, &AEncounterPlayerBase::BlockEnd);
+    }
+
+
+}
+
+void AEncounterPlayerBase::MoveForward(const FInputActionValue& Value)
+{
+    const float Scale = Value.Get<float>();
+
+    const FRotator YawRot(0.f, GetControlRotation().Yaw, 0.f); // Pitch, Yaw, Roll
+    const FVector Direction = UKismetMathLibrary::GetForwardVector(YawRot);
+
+    AddMovementInput(Direction, Scale);
+}
+
+void AEncounterPlayerBase::MoveRight(const FInputActionValue& Value)
+{
+    const float Scale = Value.Get<float>();
+
+    const FRotator YawRot(0.f, GetControlRotation().Yaw, GetControlRotation().Roll); // Pitch, Yaw, Roll
+    const FVector Direction = UKismetMathLibrary::GetRightVector(YawRot);
+
+    AddMovementInput(Direction, Scale);
+}
+
+void AEncounterPlayerBase::JumpSprint(const FInputActionValue& Value)
+{
+    Jump();
+}
+
+void AEncounterPlayerBase::MouseLook(const FInputActionValue& Value)
+{
+    const FVector2D Axis = Value.Get<FVector2D>();
+    AddControllerYawInput(Axis.X);
+    AddControllerPitchInput(Axis.Y);
+}
+
+void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
+{
+}
+
+void AEncounterPlayerBase::Dodge(const FInputActionValue& Value)
+{
+    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+
+    CurActionState = EPlayerActionStates::EPAS_Dodge;
+    GetPlayerCombatCompo()->HandleDodgeInput(PlayerDefination->DodgeMontage);
+}
+
+void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
+{
+}
+
+void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)
+{
+}
+
+void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
+{
+}
+
+
+// =============================================================================================================
+// ----------------- Getter and Setters -----------------
+// =============================================================================================================
+
+void AEncounterPlayerBase::OnActionStateChanged(EPlayerActionStates NewState)
+{
+    CurActionState = NewState;
+}
+
+UPlayerCombatComponent* AEncounterPlayerBase::GetPlayerCombatCompo() const
 {
     return Cast<UPlayerCombatComponent>(CombatComponent);
 }
+

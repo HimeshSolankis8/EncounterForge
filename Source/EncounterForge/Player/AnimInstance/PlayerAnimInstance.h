@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
-#include "EncounterForge/Player/PlayerDataTypes.h"
+#include "EncounterForge/Player/Data/PlayerDataTypes.h"
 #include "PlayerAnimInstance.generated.h"
 
 /**

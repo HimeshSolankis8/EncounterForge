@@ -10,7 +10,7 @@ public class EncounterForge : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", 
 										/* For AI */		"AIModule","GameplayTasks", "NavigationSystem",
-                                                            "AnimGraphRuntime"});
+                                                            "AnimGraphRuntime", "EnhancedInput" });
 
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });

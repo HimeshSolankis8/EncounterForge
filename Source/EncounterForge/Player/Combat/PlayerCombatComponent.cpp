@@ -2,7 +2,36 @@
 
 
 #include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
+#include "EncounterForge/Player/EncounterPlayerBase.h"
+#include "EncounterForge/Player/Data/PlayerDefination.h"
 #include "KismetAnimationLibrary.h"
+#include "Animation/AnimInstance.h"
+
+
+UPlayerCombatComponent::UPlayerCombatComponent()
+{
+}
+
+void UPlayerCombatComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Binding Delegates
+	if (GetPlayerAnimInstance())
+	{
+		GetPlayerAnimInstance()->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UPlayerCombatComponent::OnNotifyBegin);
+		GetPlayerAnimInstance()->OnPlayMontageNotifyEnd.AddUniqueDynamic(this, &UPlayerCombatComponent::OnNotifyEnd);
+	}
+
+
+}
+
+
+// =============================================================================================================
+// ----------------- Dodge -----------------
+// =============================================================================================================
+
+
 
 float UPlayerCombatComponent::GetDodgeDirection()
 {
@@ -28,4 +57,55 @@ FName UPlayerCombatComponent::GetDogdeName(float Angle)
 	}
 
 	return FName("BWD");
+}
+
+
+
+
+void UPlayerCombatComponent::HandleDodgeInput(UAnimMontage* Montage)
+{
+	if (!GetPlayer() || !Montage) return;
+
+	FName DodgeName = FName(GetDogdeName(GetDodgeDirection()));
+
+	if (GetPlayerAnimInstance())
+	{
+		GetPlayer()->PlayAnimMontage(Montage);
+		GetPlayerAnimInstance()->Montage_JumpToSection(DodgeName, Montage);
+	}
+
+}
+
+
+// =============================================================================================================
+// ----------------- Delegates -----------------
+// =============================================================================================================
+
+void UPlayerCombatComponent::OnNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& Payload)
+{
+	if (NotifyName == TEXT("DodgeEnd"))
+	{
+		OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
+	}
+
+}
+void UPlayerCombatComponent::OnNotifyEnd(FName NotifyName, const FBranchingPointNotifyPayload& Payload)
+{
+}
+// =============================================================================================================
+// ----------------- Getters & Setters -----------------
+// =============================================================================================================
+
+AEncounterPlayerBase* UPlayerCombatComponent::GetPlayer()
+{
+	if (!GetOwner()) return nullptr;
+
+	return Cast<AEncounterPlayerBase>(GetOwner());
+}
+
+UAnimInstance* UPlayerCombatComponent::GetPlayerAnimInstance()
+{
+	if (!GetOwner() || !GetPlayer()) return nullptr;
+
+	return GetPlayer()->GetMesh()->GetAnimInstance();
 }

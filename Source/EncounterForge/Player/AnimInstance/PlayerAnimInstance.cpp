@@ -52,6 +52,6 @@ void UPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 
 	// Set PlayerActionState
-	ActionState = PlayerChr->CurActionState;
+	ActionState = PlayerChr->GetCurrentActionState();
 
 }

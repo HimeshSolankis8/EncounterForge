@@ -39,7 +39,7 @@ float AEncounterEnemyBase::SetMovementSpeed(EMovementSpeed MovementSpeed)
 {
 	if (!EnemyDefination || !GetCharacterMovement()) return 0.0f;
 
-	float NewWalkSpeed;
+	float NewWalkSpeed{0.0f};
 
 	switch (MovementSpeed)
 	{

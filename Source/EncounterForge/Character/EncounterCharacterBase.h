@@ -28,18 +28,24 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-public: 
+protected: 
 
 	/**
 	* COMPONENTS
 	*/
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
+	UPROPERTY()
 	class UBaseCombatComponent* CombatComponent;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
+	UPROPERTY()
 	class UDamageableComponent* DamageableComponent;
 
+
+	UFUNCTION(BlueprintPure, Category = "Components")
+	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
+
+
+public:
 	// Damageable Component Delegate Event Handlers
 	UFUNCTION(BlueprintNativeEvent)
 	void HandleOnHealthChanged(float Percentage);
