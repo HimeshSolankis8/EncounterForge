@@ -61,6 +61,9 @@ public: // Components
 	UFUNCTION(BlueprintPure)
 	class UPlayerCombatComponent* GetPlayerCombatCompo() const;
 
+	UFUNCTION()
+	void HandleOnBlockEnd();
+
 
 protected: // Inputs & Handles	
 

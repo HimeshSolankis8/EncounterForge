@@ -18,6 +18,20 @@ class UAnimMontage;
   */
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnActionStateChanged, EPlayerActionStates, NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBlockingEnd);
+
+
+UENUM(BlueprintType)
+enum class EBlockingState : uint8
+{
+	EBS_NotBlocking   UMETA(DisplayName = "NotBlocking"),
+	EBS_TryToBlock   UMETA(DisplayName = "TryToBlock"),
+	EBS_EndBlock   UMETA(DisplayName = "EndBlock"),
+	EBS_BlockingLoop   UMETA(DisplayName = "BlockingLoop"),
+
+	EBS_MAX UMETA(Hidden)
+};
+
 
 
 UCLASS()
@@ -30,6 +44,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnActionStateChanged OnActionStateChanged;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnBlockingEnd OnBlockingEnd;
 
 
 protected:
@@ -59,6 +76,15 @@ public:
 
 	UFUNCTION()
 	void HandleDodgeInput(UAnimMontage* Montage);
+
+	UFUNCTION()
+	void HandleBlockStart(UAnimMontage* Montage);
+
+	UFUNCTION()
+	void HandleBlockEnd(UAnimMontage* Montage);
+
+	UPROPERTY()
+	EBlockingState CurrentBlockingState = EBlockingState::EBS_NotBlocking;
 
 
 	

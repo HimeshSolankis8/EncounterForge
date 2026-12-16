@@ -76,6 +76,43 @@ void UPlayerCombatComponent::HandleDodgeInput(UAnimMontage* Montage)
 
 }
 
+void UPlayerCombatComponent::HandleBlockStart(UAnimMontage* Montage)
+{
+
+	if (!GetPlayer() || !Montage || CurrentBlockingState != EBlockingState::EBS_NotBlocking) return;
+
+
+	if (GetPlayerAnimInstance())
+	{
+		CurrentBlockingState = EBlockingState::EBS_TryToBlock;
+		GetPlayer()->PlayAnimMontage(Montage);
+	}
+
+}
+
+void UPlayerCombatComponent::HandleBlockEnd(UAnimMontage* Montage)
+{
+	if (!GetPlayer() || !Montage) return;
+
+	if (CurrentBlockingState == EBlockingState::EBS_TryToBlock)
+	{
+		CurrentBlockingState = EBlockingState::EBS_EndBlock;
+
+		return;
+	}
+	else if (CurrentBlockingState == EBlockingState::EBS_BlockingLoop)
+	{
+		if (GetPlayerAnimInstance())
+		{
+			GetPlayer()->PlayAnimMontage(Montage);
+		}
+
+		OnBlockingEnd.Broadcast();
+		CurrentBlockingState = EBlockingState::EBS_NotBlocking;
+	}
+
+}
+
 
 // =============================================================================================================
 // ----------------- Delegates -----------------
@@ -86,6 +123,19 @@ void UPlayerCombatComponent::OnNotifyBegin(FName NotifyName, const FBranchingPoi
 	if (NotifyName == TEXT("DodgeEnd"))
 	{
 		OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
+	}
+	else if (NotifyName == TEXT("Blocking"))
+	{
+		if (CurrentBlockingState == EBlockingState::EBS_EndBlock)
+		{
+			CurrentBlockingState = EBlockingState::EBS_NotBlocking;
+			OnBlockingEnd.Broadcast();
+		}
+		else if (CurrentBlockingState == EBlockingState::EBS_TryToBlock)
+		{
+			CurrentBlockingState = EBlockingState::EBS_BlockingLoop;
+			OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Blocking);
+		}
 	}
 
 }

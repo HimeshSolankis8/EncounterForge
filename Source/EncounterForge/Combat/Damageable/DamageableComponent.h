@@ -61,7 +61,7 @@ private:
 
 	UPROPERTY()
 	float BlockArmor = 100.f;
-	
+
 	UPROPERTY()
 	bool bIsBlocking = false;
 
@@ -98,6 +98,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	FORCEINLINE void SetShouldInvincible(bool bShouldInvincible) { bIsInvincible = bShouldInvincible; }
+
+	UFUNCTION(BlueprintCallable)
+	FORCEINLINE void SetBlocking(bool bShouldBlocking) { bIsBlocking = bShouldBlocking; }
 
 	
 

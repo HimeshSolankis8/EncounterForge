@@ -3,6 +3,7 @@
 
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
+#include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -42,6 +43,7 @@ void AEncounterPlayerBase::BeginPlay()
         
         // Delegates
         GetPlayerCombatCompo()->OnActionStateChanged.AddDynamic(this, &AEncounterPlayerBase::OnActionStateChanged);
+        GetPlayerCombatCompo()->OnBlockingEnd.AddDynamic(this, &AEncounterPlayerBase::HandleOnBlockEnd);
     }
 
 }
@@ -121,12 +123,27 @@ void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+
+    GetDamageable()->SetBlocking(true);
+
+    GetPlayerCombatCompo()->HandleBlockStart(PlayerDefination->BlockStartMontage);
+
 }
 
 void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo()) return;
+
+    GetPlayerCombatCompo()->HandleBlockEnd(PlayerDefination->BlockEndMontage);
+
 }
 
+void AEncounterPlayerBase::HandleOnBlockEnd()
+{
+    CurActionState = EPlayerActionStates::EPAS_Unoccupied;
+    GetDamageable()->SetBlocking(false);
+}
 
 // =============================================================================================================
 // ----------------- Getter and Setters -----------------
@@ -141,4 +158,6 @@ UPlayerCombatComponent* AEncounterPlayerBase::GetPlayerCombatCompo() const
 {
     return Cast<UPlayerCombatComponent>(CombatComponent);
 }
+
+
 
