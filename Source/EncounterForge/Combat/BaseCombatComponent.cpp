@@ -220,7 +220,7 @@ void UBaseCombatComponent::PerformHitTrace(FVector Start, FVector End)
 		ObjectTypes,
 		false, // bTraceComplex
 		IgnoredActors,
-		EDrawDebugTrace::ForDuration, // Change to ForDuration or Persistent for debugging
+		EDrawDebugTrace::None, // Change to ForDuration or Persistent for debugging
 		HitResults,
 		true // bIgnoreSelf
 	);

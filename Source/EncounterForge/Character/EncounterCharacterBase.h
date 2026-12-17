@@ -34,18 +34,18 @@ protected:
 	* COMPONENTS
 	*/
 	
-	UPROPERTY()
-	class UBaseCombatComponent* CombatComponent;
 
 	UPROPERTY()
 	class UDamageableComponent* DamageableComponent;
 
+	
+
+
+public:
 
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
 
-
-public:
 	// Damageable Component Delegate Event Handlers
 	UFUNCTION(BlueprintNativeEvent)
 	void HandleOnHealthChanged(float Percentage);

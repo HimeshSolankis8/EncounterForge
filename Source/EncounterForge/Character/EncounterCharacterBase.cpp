@@ -23,7 +23,7 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
-	CombatComponent = CreateDefaultSubobject<UBaseCombatComponent>(TEXT("CombatComponent"));
+	
 
 
 

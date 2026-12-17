@@ -4,6 +4,7 @@
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -21,6 +22,8 @@
 
 AEncounterPlayerBase::AEncounterPlayerBase() 
 {
+    CombatComponent = CreateDefaultSubobject<UPlayerCombatComponent>(TEXT("CombatComponent"));
+
     // Components
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(GetRootComponent());
@@ -75,6 +78,9 @@ void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void AEncounterPlayerBase::MoveForward(const FInputActionValue& Value)
 {
+
+    if (!GetPlayerCombatCompo()) return;
+
     const float Scale = Value.Get<float>();
 
     const FRotator YawRot(0.f, GetControlRotation().Yaw, 0.f); // Pitch, Yaw, Roll
@@ -85,6 +91,8 @@ void AEncounterPlayerBase::MoveForward(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::MoveRight(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo()) return;
+
     const float Scale = Value.Get<float>();
 
     const FRotator YawRot(0.f, GetControlRotation().Yaw, GetControlRotation().Roll); // Pitch, Yaw, Roll
@@ -95,6 +103,8 @@ void AEncounterPlayerBase::MoveRight(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::JumpSprint(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo()) return;
+
     Jump();
 }
 
@@ -107,6 +117,29 @@ void AEncounterPlayerBase::MouseLook(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo()) return;
+
+    if (GetCurrentActionState() == EPlayerActionStates::EPAS_Unoccupied)
+    {
+        CurActionState = EPlayerActionStates::EPAS_Attack;
+
+        if (GetCharacterMovement()->IsFalling())
+        {
+            GetPlayerCombatCompo()->HandleJumpAttack(PlayerDefination->AirSlashMontage);
+            return;
+        }
+
+        GetPlayerCombatCompo()->HandlePrimaryAttackStart(PlayerDefination->PrimaryComboMontage);
+        return;
+    }
+
+    else if (GetCurrentActionState() == EPlayerActionStates::EPAS_Attack)
+    {
+        GetPlayerCombatCompo()->HandlePrimaryAttackCombo();
+    }
+
+    return;
+
 }
 
 void AEncounterPlayerBase::Dodge(const FInputActionValue& Value)
@@ -119,6 +152,12 @@ void AEncounterPlayerBase::Dodge(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
 {
+    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+
+    CurActionState = EPlayerActionStates::EPAS_Healing;
+
+    GetPlayerCombatCompo()->HandleHealing(PlayerDefination->HealingMontage);
+
 }
 
 void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)

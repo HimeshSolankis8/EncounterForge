@@ -14,6 +14,7 @@
 
 class UInputAction;
 struct FInputActionValue;
+class UPlayerCombatComponent;
 
 UCLASS()
 class ENCOUNTERFORGE_API AEncounterPlayerBase : public AEncounterCharacterBase
@@ -57,9 +58,12 @@ public: // Components
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	TObjectPtr<class USpringArmComponent> CameraBoom;
 
+	UPROPERTY()
+	UPlayerCombatComponent* CombatComponent;
+
 
 	UFUNCTION(BlueprintPure)
-	class UPlayerCombatComponent* GetPlayerCombatCompo() const;
+	UPlayerCombatComponent* GetPlayerCombatCompo() const;
 
 	UFUNCTION()
 	void HandleOnBlockEnd();
