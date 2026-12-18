@@ -5,6 +5,7 @@
 #include "TimerManager.h"
 #include "Engine/World.h"
 #include "EncounterForge/Combat/Combat.h"
+#include "EncounterForge/Combat/Damageable/IDamageable.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 
@@ -145,6 +146,11 @@ void UBaseCombatComponent::StartStaminaRegenDelayTimer()
 // =============================================================================================================
 // -----------------Hit Trace Features-----------------
 // =============================================================================================================
+void UBaseCombatComponent::InitializeAttackObject(const FDamageInfo DamageInfo)
+{
+	CurrentDamageInfo = DamageInfo;
+	OnHitTraceTick.AddDynamic(this, &UBaseCombatComponent::OnHitTraceBegin);
+}
 
 void UBaseCombatComponent::OnHitTraceBegin()
 {
@@ -164,6 +170,9 @@ void UBaseCombatComponent::OnHitTraceEnd()
 {
 	// Clear the HitActors array at the end of a hit trace
 	HitActors.Empty();
+
+	OnHitTraceTick.RemoveAll(this);
+
 	GetWorld()->GetTimerManager().ClearTimer(PrimaryHitTraceTimerHandle);
 	GetWorld()->GetTimerManager().ClearTimer(SecondaryHitTraceTimerHandle);
 }
@@ -234,6 +243,22 @@ void UBaseCombatComponent::PerformHitTrace(FVector Start, FVector End)
 
 void UBaseCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults)
 {
+
+	for (auto Hits : HitResults)
+	{
+		bool bHitActorValid = !Hits.GetActor() || HitActors.Contains(Hits.GetActor()) ||
+			!Hits.GetActor()->GetClass()->ImplementsInterface(UIDamageable::StaticClass());
+
+		if (bHitActorValid) break;
+
+
+		HitActors.AddUnique(Hits.GetActor());
+
+		FDamageInfo ThisAttackDamageInfo = CurrentDamageInfo;
+		
+		bool bTakeDamage = IIDamageable::Execute_ITakeDamage(Hits.GetActor(), ThisAttackDamageInfo);
+
+	}
 }
 
 

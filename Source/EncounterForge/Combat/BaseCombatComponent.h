@@ -4,10 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "EncounterForge/Combat/Damageable/DamageInfo.h"
 #include "BaseCombatComponent.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHitTraceTick);
 
 
 
@@ -113,12 +115,21 @@ public: // Hit Traces
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
 	float HitTraceRadius = 20.0f;
 
+	UFUNCTION()
+	void InitializeAttackObject(const FDamageInfo DamageInfo);
+
+	UPROPERTY(BlueprintCallable, BlueprintAssignable, Category = "Hit Trace")
+	FOnHitTraceTick OnHitTraceTick;
+
+
 public: // Helper
 
 	// Store hit actors to prevent multiple hits on the same actor during a single attack
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
 	TArray<AActor*> HitActors;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Hit Trace")
+	FDamageInfo CurrentDamageInfo{};
 
 	UFUNCTION()
 	void PerformHitTrace(FVector Start, FVector End);

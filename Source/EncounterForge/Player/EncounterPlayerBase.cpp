@@ -5,6 +5,7 @@
 #include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "EncounterForge/Combat/Damageable/DamageInfo.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -119,6 +120,16 @@ void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 {
     if (!GetPlayerCombatCompo()) return;
 
+    FDamageInfo thisDamageInfo;
+    thisDamageInfo.DamageAmount = 20.f;
+    thisDamageInfo.DamageCauser = this;
+    thisDamageInfo.DamageType = EDamageType::EDT_Melee;
+    thisDamageInfo.DamageResponse = EDamageResponses::EDR_HitReact;
+    thisDamageInfo.bCanBeBlocked = true;
+    thisDamageInfo.bCanBeParried = true;
+
+    CombatComponent->InitializeAttackObject(thisDamageInfo);
+
     if (GetCurrentActionState() == EPlayerActionStates::EPAS_Unoccupied)
     {
         CurActionState = EPlayerActionStates::EPAS_Attack;
@@ -178,11 +189,47 @@ void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
 
 }
 
+
+
+// =============================================================================================================
+// ----------------- Handles -----------------
+// =============================================================================================================
+
 void AEncounterPlayerBase::HandleOnBlockEnd()
 {
     CurActionState = EPlayerActionStates::EPAS_Unoccupied;
     GetDamageable()->SetBlocking(false);
 }
+
+void AEncounterPlayerBase::HandleOnHitReceived_Implementation(FVector ImpactPoint)
+{
+    if (ImpactPoint == FVector::ZeroVector || !PlayerDefination->HitReactMontage || !CombatComponent) return;
+
+    float Angle = CombatComponent->GetHitDirection(ImpactPoint);
+    FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);
+
+    if (GetMesh()->GetAnimInstance())
+    {
+        PlayAnimMontage(PlayerDefination->HitReactMontage);
+        GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, PlayerDefination->HitReactMontage);
+    }
+
+
+}
+
+void AEncounterPlayerBase::HandleOnDead_Implementation()
+{
+    Super::HandleOnDead();
+
+    if (!PlayerDefination->DeathMontage || !CombatComponent) return;
+
+    if (GetMesh()->GetAnimInstance())
+    {
+        PlayAnimMontage(PlayerDefination->DeathMontage);
+    }
+}
+
+
 
 // =============================================================================================================
 // ----------------- Getter and Setters -----------------

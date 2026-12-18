@@ -25,6 +25,11 @@ public:
 
 	AEncounterPlayerBase();
 
+
+	virtual void HandleOnHitReceived_Implementation(FVector ImpactPoint) override;
+	virtual void HandleOnDead_Implementation() override;
+
+
 protected:
 
 	// Called when the game starts or when spawned
