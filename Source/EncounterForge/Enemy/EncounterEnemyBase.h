@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "EncounterForge/Character/EncounterCharacterBase.h"
+#include "EncounterForge/AI/DataTypes/MovementSpeedTypes.h"
 #include "DataType/EnemyDefination.h"
 #include "SmartEnemy.h"
 #include "EncounterEnemyBase.generated.h"
@@ -34,7 +35,7 @@ public:
 
 	virtual class UBehaviorTree* GetBehaviorTree();
 
-	virtual float SetMovementSpeed(EMovementSpeed MovementSpeed) override;
+	virtual void SetMovementSpeed(EMovementSpeed MovementSpeed) override;
 
 	virtual FEnemyIdealRange GetEnemyIdealRange() override;
 

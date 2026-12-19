@@ -35,9 +35,9 @@ UBehaviorTree* AEncounterEnemyBase::GetBehaviorTree()
 	return nullptr;
 }
 
-float AEncounterEnemyBase::SetMovementSpeed(EMovementSpeed MovementSpeed)
+void AEncounterEnemyBase::SetMovementSpeed(EMovementSpeed MovementSpeed)
 {
-	if (!EnemyDefination || !GetCharacterMovement()) return 0.0f;
+	if (!EnemyDefination || !GetCharacterMovement()) return;
 
 	float NewWalkSpeed{0.0f};
 
@@ -69,7 +69,7 @@ float AEncounterEnemyBase::SetMovementSpeed(EMovementSpeed MovementSpeed)
 
 	GetCharacterMovement()->MaxWalkSpeed = NewWalkSpeed;
 
-	return GetCharacterMovement()->MaxWalkSpeed;
+	return;
 }
 
 FEnemyIdealRange AEncounterEnemyBase::GetEnemyIdealRange()
