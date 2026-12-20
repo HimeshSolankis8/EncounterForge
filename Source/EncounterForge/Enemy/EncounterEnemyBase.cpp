@@ -3,6 +3,7 @@
 
 #include "EncounterForge/Enemy/EncounterEnemyBase.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
+#include "EncounterForge/Enemy/Combat/EnemyCombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EncounterForge/Enemy/Controller/EnemyAIC.h"
 
@@ -14,7 +15,23 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 	AIControllerClass = AEnemyAIC::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
+	//Components
+	EnemyCombat = CreateDefaultSubobject<UEnemyCombatComponent>(TEXT("EnemyCombat"));
 
+	// Setup Defination
+	if (EnemyDefination)
+	{
+		GetCharacterMovement()->bUseControllerDesiredRotation = EnemyDefination->bUseControllerDesiredRotation;
+		GetCharacterMovement()->bOrientRotationToMovement = EnemyDefination->bOrientRotationToMovement;
+	}
+
+}
+
+UEnemyCombatComponent* AEncounterEnemyBase::GetEnemyCombat()
+{
+	if (!EnemyCombat) return nullptr;
+	
+	return EnemyCombat;
 
 }
 

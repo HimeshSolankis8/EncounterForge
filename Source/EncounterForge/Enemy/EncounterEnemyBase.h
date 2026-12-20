@@ -20,11 +20,26 @@ class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, p
 public:
 	AEncounterEnemyBase();
 
+
+
+private:
+
+	UPROPERTY()
+	class UEnemyCombatComponent* EnemyCombat;
+
+
+
 public:
 
 
 	UPROPERTY(EditAnywhere, Category = "Enemy")
 	TObjectPtr<UEnemyDefination> EnemyDefination;
+
+	UFUNCTION(BlueprintPure)
+	UEnemyCombatComponent* GetEnemyCombat();
+
+
+
 
 	UFUNCTION(BlueprintCallable)
 	bool GetIsEnemyDead();
