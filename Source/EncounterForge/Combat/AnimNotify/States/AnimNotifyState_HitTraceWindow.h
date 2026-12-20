@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(meta = (DisplayName = "Hit Trace Window"))
 class ENCOUNTERFORGE_API UAnimNotifyState_HitTraceWindow : public UAnimNotifyState
 {
 	GENERATED_BODY()

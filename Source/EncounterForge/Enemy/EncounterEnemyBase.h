@@ -12,6 +12,11 @@
 /**
  * 
  */
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAttackEnd);
+
+
+
 UCLASS()
 class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, public ISmartEnemy
 {
@@ -19,6 +24,14 @@ class ENCOUNTERFORGE_API AEncounterEnemyBase : public AEncounterCharacterBase, p
 
 public:
 	AEncounterEnemyBase();
+
+
+	UPROPERTY(BlueprintAssignable, Category = "Attack")
+	FOnAttackEnd OnAttackEnd;
+
+
+	UFUNCTION()
+	void HandleAttackEnd();
 
 
 

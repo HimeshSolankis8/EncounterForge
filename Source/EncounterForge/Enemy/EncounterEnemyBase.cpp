@@ -24,7 +24,10 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 		GetCharacterMovement()->bUseControllerDesiredRotation = EnemyDefination->bUseControllerDesiredRotation;
 		GetCharacterMovement()->bOrientRotationToMovement = EnemyDefination->bOrientRotationToMovement;
 	}
+}
 
+void AEncounterEnemyBase::HandleAttackEnd()
+{
 }
 
 UEnemyCombatComponent* AEncounterEnemyBase::GetEnemyCombat()
