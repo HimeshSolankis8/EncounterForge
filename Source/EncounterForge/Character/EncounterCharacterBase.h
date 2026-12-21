@@ -28,7 +28,7 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-protected: 
+protected:
 
 	/**
 	* COMPONENTS
@@ -42,6 +42,11 @@ protected:
 
 
 public:
+
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	ETeamType MyTeam = ETeamType::ETT_A;
+
 
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
@@ -87,4 +92,15 @@ public: // Interface Implementations
 	/**
 	* Attack Interface
 	*/
+
+
+	virtual ETeamType GetTeam_Implementation() override;
+
+	virtual void OnDeathEnd_Implementation() override;
+
+
+
+
+
+
 };

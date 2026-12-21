@@ -14,3 +14,12 @@ FTracingLocation2V ICombat::GetSecondaryTracingLocation_Implementation()
 {
 	return FTracingLocation2V();
 }
+
+ETeamType ICombat::GetTeam_Implementation()
+{
+	return ETeamType();
+}
+
+void ICombat::OnDeathEnd_Implementation()
+{
+}

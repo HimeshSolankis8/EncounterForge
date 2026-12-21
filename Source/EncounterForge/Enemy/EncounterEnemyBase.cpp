@@ -10,6 +10,7 @@
 
 AEncounterEnemyBase::AEncounterEnemyBase()
 {
+	MyTeam = ETeamType::ETT_C;
 
 	// Set The Controller
 	AIControllerClass = AEnemyAIC::StaticClass();

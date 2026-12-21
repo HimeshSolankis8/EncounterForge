@@ -23,6 +23,10 @@
 
 AEncounterPlayerBase::AEncounterPlayerBase() 
 {
+
+    MyTeam = ETeamType::ETT_B;
+
+
     CombatComponent = CreateDefaultSubobject<UPlayerCombatComponent>(TEXT("CombatComponent"));
 
     // Components

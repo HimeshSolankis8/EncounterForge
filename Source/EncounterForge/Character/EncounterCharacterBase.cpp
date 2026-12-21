@@ -119,6 +119,24 @@ void AEncounterCharacterBase::SetShouldInvincible_Implementation(bool bInShouldI
 }
 
 
+/**
+* Combat Interface
+*/
+
+
+
+
+ETeamType AEncounterCharacterBase::GetTeam_Implementation()
+{
+	return MyTeam;
+}
+
+void AEncounterCharacterBase::OnDeathEnd_Implementation()
+{
+	return;
+}
+
+
 
 
 // =============================================================================================================
