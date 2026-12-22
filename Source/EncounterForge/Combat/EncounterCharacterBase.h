@@ -5,27 +5,25 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "EncounterForge/Combat/Combat.h"
-#include "EncounterForge/Combat/Damageable/IDamageable.h"
+#include "EncounterForge/Combat/Damageable/Damageable.h"
 #include "EncounterCharacterBase.generated.h"
 
 UCLASS()
-class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICombat, public IIDamageable
+class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICombat, public IDamageable
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this character's properties
+	
 	AEncounterCharacterBase();
 	 
 protected:
-	// Called when the game starts or when spawned
+	
 	virtual void BeginPlay() override;
 
 public:	
-	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 protected:
@@ -34,7 +32,6 @@ protected:
 	* COMPONENTS
 	*/
 	
-
 	UPROPERTY()
 	class UDamageableComponent* DamageableComponent;
 
@@ -43,7 +40,6 @@ protected:
 
 public:
 
-
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	ETeamType MyTeam = ETeamType::ETT_A;
 
@@ -51,46 +47,49 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
 
+
+protected:
+
 	// Damageable Component Delegate Event Handlers
-	UFUNCTION(BlueprintNativeEvent)
-	void HandleOnHealthChanged(float Percentage);
-	virtual void HandleOnHealthChanged_Implementation(float Percentage);
+	UFUNCTION()
+	virtual void HandleOnHealthChanged(float Percentage);
+	
 
-	UFUNCTION(BlueprintNativeEvent)
-	void HandleOnHitReceived(FVector ImpactPoint);
-	virtual void HandleOnHitReceived_Implementation(FVector ImpactPoint);
+	UFUNCTION()
+	virtual void HandleOnHitReceived(FVector ImpactPoint);
+	
 
-	UFUNCTION(BlueprintNativeEvent)
-	void HandleOnDead();
-	virtual void HandleOnDead_Implementation();
+	UFUNCTION()
+	virtual void HandleOnDead();
+	
 
 
 public: // Interface Implementations
 	
-	//=========================================================================================================================
+	//========================================================
 	/**
 	* Damageable Interface 
 	*/
 
 	// This function will be called when the character takes damage
-	virtual bool ITakeDamage_Implementation(const FDamageInfo& DamageInfo) override;
+	virtual bool TakeDamage(const FDamageInfo& DamageInfo) override;
 
 	// Returns the current health percentage of the character
-	virtual float GetHealth_Implementation() const override;
+	virtual float GetHealth() const override;
 
 	// Returns true if the character is dead, false otherwise
-	virtual bool IsDead_Implementation() const override;
+	virtual bool IsDead() const override;
 
 	// Sets whether the character should be interrupted when taking damage and whether it should be invincible
-	virtual void SetShouldInterrupt_Implementation(bool bInShouldInterrupt) override;
+	virtual void SetShouldInterrupt(bool bInShouldInterrupt) override;
 
-	virtual void SetShouldInvincible_Implementation(bool bInShouldInvincible) override;
+	virtual void SetShouldInvincible(bool bInShouldInvincible) override;
 
 
 
-	//=========================================================================================================================
+	//========================================================
 	/**
-	* Attack Interface
+	* Combat Interface
 	*/
 
 

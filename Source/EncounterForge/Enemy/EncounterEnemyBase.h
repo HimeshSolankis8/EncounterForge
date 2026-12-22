@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EncounterForge/Character/EncounterCharacterBase.h"
+#include "EncounterForge/Combat/EncounterCharacterBase.h"
 #include "EncounterForge/AI/DataTypes/MovementSpeedTypes.h"
 #include "DataType/EnemyDefination.h"
 #include "SmartEnemy.h"
@@ -28,10 +28,6 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Attack")
 	FOnAttackEnd OnAttackEnd;
-
-
-	UFUNCTION()
-	void HandleAttackEnd();
 
 
 

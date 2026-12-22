@@ -44,6 +44,10 @@ protected:
 	TObjectPtr<UHealthWidget> HealthBar;
 
 
+	class UAnimInstance* GetEnemyAnimInstance();
+
+
+
 public:
 
 	void KickAttack();
@@ -52,7 +56,7 @@ public:
 	void GapCloserAttack();
 
 
-	virtual void HandleOnHealthChanged_Implementation(float Percentage) override;
+	virtual void HandleOnHealthChanged(float Percentage) override;
 
 
 	

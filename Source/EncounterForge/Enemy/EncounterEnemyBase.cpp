@@ -27,10 +27,6 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 	}
 }
 
-void AEncounterEnemyBase::HandleAttackEnd()
-{
-}
-
 UEnemyCombatComponent* AEncounterEnemyBase::GetEnemyCombat()
 {
 	if (!EnemyCombat) return nullptr;

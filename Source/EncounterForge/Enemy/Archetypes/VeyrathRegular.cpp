@@ -2,8 +2,11 @@
 
 
 #include "EncounterForge/Enemy/Archetypes/VeyrathRegular.h"
+#include "EncounterForge/Enemy/Combat/EnemyCombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "Components/WidgetComponent.h"
+#include "KismetAnimationLibrary.h"
+#include "Animation/AnimInstance.h"
 #include "EncounterForge/Widgets/HealthWidget.h"
 
 AVeyrathRegular::AVeyrathRegular()
@@ -37,9 +40,9 @@ void AVeyrathRegular::BeginPlay()
 	}
 }
 
-void AVeyrathRegular::HandleOnHealthChanged_Implementation(float Percentage)
+void AVeyrathRegular::HandleOnHealthChanged(float Percentage)
 {
-	Super::HandleOnHealthChanged_Implementation(Percentage);
+	Super::HandleOnHealthChanged(Percentage);
 
 	if (HealthBar)
 	{
@@ -49,12 +52,43 @@ void AVeyrathRegular::HandleOnHealthChanged_Implementation(float Percentage)
 }
 
 
+UAnimInstance* AVeyrathRegular::GetEnemyAnimInstance()
+{
+	return GetMesh()->GetAnimInstance();
+}
+
 void AVeyrathRegular::KickAttack()
 {
+	if (!EnemyDefination || !GetEnemyAnimInstance())
+	{
+		OnAttackEnd.Broadcast();
+		return;
+	}
+
+	UAnimMontage* Kick = EnemyDefination->AttackMontages.FindRef(TEXT("Kick"));
+	FDamageInfo thisDamageInfo;
+	thisDamageInfo.DamageAmount = 20.f;
+	thisDamageInfo.DamageCauser = this;
+	thisDamageInfo.DamageType = EDamageType::EDT_Melee;
+	thisDamageInfo.DamageResponse = EDamageResponses::EDR_HitReact;
+	thisDamageInfo.bCanBeBlocked = true;
+	thisDamageInfo.bCanBeParried = true;
+
+	if (Kick)
+	{
+		GetEnemyCombat()->InitializeAttackObject(thisDamageInfo);
+		PlayAnimMontage(Kick);
+
+		FOnMontageEnded KickEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
+			[this](UAnimMontage* NewMontage, bool bInterrupted)
+			{
+				OnAttackEnd.Broadcast();
+			});
 
 
-
-
+		// Must be called AFTER Montage_Play
+		GetEnemyAnimInstance()->Montage_SetEndDelegate(KickEndDelegate, Kick);
+	}
 }
 
 void AVeyrathRegular::ComboAttack()

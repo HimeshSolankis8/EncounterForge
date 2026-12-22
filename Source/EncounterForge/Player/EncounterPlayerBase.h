@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EncounterForge/Character/EncounterCharacterBase.h"
+#include "EncounterForge/Combat/EncounterCharacterBase.h"
 #include "Data/PlayerDataTypes.h"
 #include "Data/PlayerDefination.h"
 #include "EncounterPlayerBase.generated.h"
@@ -26,8 +26,8 @@ public:
 	AEncounterPlayerBase();
 
 
-	virtual void HandleOnHitReceived_Implementation(FVector ImpactPoint) override;
-	virtual void HandleOnDead_Implementation() override;
+	virtual void HandleOnHitReceived(FVector ImpactPoint) override;
+	virtual void HandleOnDead() override;
 
 
 protected:
@@ -81,7 +81,7 @@ protected: // Inputs & Handles
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> MoveRightAction;
-	
+
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> JumpSprintAction;
 
@@ -111,7 +111,4 @@ protected: // Inputs & Handles
 	void BlockEnd(const FInputActionValue& Value);
 
 
-
-
-	
 };

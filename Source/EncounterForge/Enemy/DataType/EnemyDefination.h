@@ -9,6 +9,10 @@
 /**
  * 
  */
+
+class UAnimMontage;
+
+
 UCLASS()
 class ENCOUNTERFORGE_API UEnemyDefination : public UPrimaryDataAsset
 {
@@ -78,9 +82,12 @@ public:
 	// Animation
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<class UAnimMontage> HitReactMontage{};
+	TObjectPtr<UAnimMontage> HitReactMontage{};
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<class UAnimMontage> DeathMontage{};
+	TObjectPtr<UAnimMontage> DeathMontage{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TMap<FName, UAnimMontage*> AttackMontages;
 
 };

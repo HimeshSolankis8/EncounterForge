@@ -75,7 +75,7 @@ void AEncounterCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerI
 * Damageable Interface
 */
 
-bool AEncounterCharacterBase::ITakeDamage_Implementation(const FDamageInfo& DamageInfo)
+bool AEncounterCharacterBase::TakeDamage(const FDamageInfo& DamageInfo)
 {
 	if (DamageableComponent)
 	{
@@ -84,7 +84,7 @@ bool AEncounterCharacterBase::ITakeDamage_Implementation(const FDamageInfo& Dama
 	return false;
 }
 
-float AEncounterCharacterBase::GetHealth_Implementation() const
+float AEncounterCharacterBase::GetHealth() const
 {
 	if (DamageableComponent)
 	{
@@ -93,7 +93,7 @@ float AEncounterCharacterBase::GetHealth_Implementation() const
 	return 0.0f;
 }
 
-bool AEncounterCharacterBase::IsDead_Implementation() const
+bool AEncounterCharacterBase::IsDead() const
 {
 	if (DamageableComponent)
 	{
@@ -102,7 +102,7 @@ bool AEncounterCharacterBase::IsDead_Implementation() const
 	return false;
 }
 
-void AEncounterCharacterBase::SetShouldInterrupt_Implementation(bool bInShouldInterrupt)
+void AEncounterCharacterBase::SetShouldInterrupt(bool bInShouldInterrupt)
 {
 	if (DamageableComponent)
 	{
@@ -110,7 +110,7 @@ void AEncounterCharacterBase::SetShouldInterrupt_Implementation(bool bInShouldIn
 	}
 }
 
-void AEncounterCharacterBase::SetShouldInvincible_Implementation(bool bInShouldInvincible)
+void AEncounterCharacterBase::SetShouldInvincible(bool bInShouldInvincible)
 {
 	if (DamageableComponent)
 	{
@@ -147,19 +147,17 @@ void AEncounterCharacterBase::OnDeathEnd_Implementation()
 * Damageable Component Delegate Event Handlers
 */
 
-void AEncounterCharacterBase::HandleOnHealthChanged_Implementation(float Percentage)
+void AEncounterCharacterBase::HandleOnHealthChanged(float Percentage)
 {
 	// Handle health change event here
-	
 }
 
-void AEncounterCharacterBase::HandleOnHitReceived_Implementation(FVector ImpactPoint)
+void AEncounterCharacterBase::HandleOnHitReceived(FVector ImpactPoint)
 {
 	// Handle hit received event here
-	
 }
 
-void AEncounterCharacterBase::HandleOnDead_Implementation()
+void AEncounterCharacterBase::HandleOnDead()
 {
 	// Handle death event here
 	

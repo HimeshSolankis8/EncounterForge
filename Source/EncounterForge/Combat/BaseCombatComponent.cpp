@@ -5,7 +5,7 @@
 #include "TimerManager.h"
 #include "Engine/World.h"
 #include "EncounterForge/Combat/Combat.h"
-#include "EncounterForge/Combat/Damageable/IDamageable.h"
+#include "EncounterForge/Combat/Damageable/Damageable.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 
@@ -146,6 +146,7 @@ void UBaseCombatComponent::StartStaminaRegenDelayTimer()
 // =============================================================================================================
 // -----------------Hit Trace Features-----------------
 // =============================================================================================================
+
 void UBaseCombatComponent::InitializeAttackObject(const FDamageInfo DamageInfo)
 {
 	CurrentDamageInfo = DamageInfo;
@@ -244,20 +245,26 @@ void UBaseCombatComponent::PerformHitTrace(FVector Start, FVector End)
 void UBaseCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>& HitResults)
 {
 
-	for (auto Hits : HitResults)
+	for (auto Hit : HitResults)
 	{
-		bool bHitActorValid = !Hits.GetActor() || HitActors.Contains(Hits.GetActor()) ||
-			!Hits.GetActor()->GetClass()->ImplementsInterface(UIDamageable::StaticClass());
+
+		bool bHitActorValid
+		{
+			!Hit.GetActor() || HitActors.Contains(Hit.GetActor()) ||
+			!Hit.GetActor()->GetClass()->ImplementsInterface(UDamageable::StaticClass())
+		};
 
 		if (bHitActorValid) break;
 
 
-		HitActors.AddUnique(Hits.GetActor());
-
+		HitActors.AddUnique(Hit.GetActor());
 		FDamageInfo ThisAttackDamageInfo = CurrentDamageInfo;
-		
-		bool bTakeDamage = IIDamageable::Execute_ITakeDamage(Hits.GetActor(), ThisAttackDamageInfo);
 
+
+		if (IDamageable* D = Cast<IDamageable>(Hit.GetActor())) 
+		{
+			bool bTakeDamage = D->TakeDamage(ThisAttackDamageInfo);
+		}
 	}
 }
 

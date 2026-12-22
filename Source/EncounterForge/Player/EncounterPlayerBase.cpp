@@ -205,7 +205,7 @@ void AEncounterPlayerBase::HandleOnBlockEnd()
     GetDamageable()->SetBlocking(false);
 }
 
-void AEncounterPlayerBase::HandleOnHitReceived_Implementation(FVector ImpactPoint)
+void AEncounterPlayerBase::HandleOnHitReceived(FVector ImpactPoint)
 {
     if (ImpactPoint == FVector::ZeroVector || !PlayerDefination->HitReactMontage || !CombatComponent) return;
 
@@ -217,20 +217,26 @@ void AEncounterPlayerBase::HandleOnHitReceived_Implementation(FVector ImpactPoin
         PlayAnimMontage(PlayerDefination->HitReactMontage);
         GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, PlayerDefination->HitReactMontage);
     }
-
-
 }
 
-void AEncounterPlayerBase::HandleOnDead_Implementation()
+void AEncounterPlayerBase::HandleOnDead()
 {
     Super::HandleOnDead();
 
-    if (!PlayerDefination->DeathMontage || !CombatComponent) return;
+    if (!PlayerDefination->DeathMontage || !CombatComponent || !GetMesh()->GetAnimInstance()) return;
 
-    if (GetMesh()->GetAnimInstance())
-    {
-        PlayAnimMontage(PlayerDefination->DeathMontage);
-    }
+    UAnimMontage* Death = PlayerDefination->DeathMontage;
+
+    if (!Death) return;
+    PlayAnimMontage(Death);
+
+    FOnMontageEnded DeathEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
+        [this](UAnimMontage* Montage, bool Interrupted)
+        {
+            Destroy();
+        });
+
+    GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(DeathEndDelegate, Death);
 }
 
 
