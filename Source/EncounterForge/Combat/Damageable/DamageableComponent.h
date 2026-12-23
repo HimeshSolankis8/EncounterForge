@@ -66,7 +66,7 @@ private:
 	bool bIsBlocking = false;
 
 	UPROPERTY()
-	bool bShouldInterrupt = false;
+	bool bShouldInterrupt = true;
 
 	UPROPERTY()
 	bool bIsInvincible = false;

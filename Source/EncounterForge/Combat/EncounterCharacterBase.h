@@ -46,22 +46,17 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
-
+	
 
 protected:
-
-	// Damageable Component Delegate Event Handlers
 	UFUNCTION()
 	virtual void HandleOnHealthChanged(float Percentage);
-	
 
 	UFUNCTION()
 	virtual void HandleOnHitReceived(FVector ImpactPoint);
-	
 
 	UFUNCTION()
 	virtual void HandleOnDead();
-	
 
 
 public: // Interface Implementations

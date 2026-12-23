@@ -27,6 +27,22 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 	}
 }
 
+void AEncounterEnemyBase::HandleOnHitReceived(FVector ImpactPoint)
+{
+	Super::HandleOnHitReceived(ImpactPoint);
+
+	if (!EnemyDefination->HitReactMontage || !EnemyCombat) return;
+
+	float Angle = EnemyCombat->GetHitDirection(ImpactPoint);
+	FName SectionName = EnemyCombat->GetHitDirectionNameByAngle(Angle);
+
+	if (GetMesh()->GetAnimInstance())
+	{
+		PlayAnimMontage(EnemyDefination->HitReactMontage);
+		GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, EnemyDefination->HitReactMontage);
+	}
+}
+
 UEnemyCombatComponent* AEncounterEnemyBase::GetEnemyCombat()
 {
 	if (!EnemyCombat) return nullptr;

@@ -207,7 +207,9 @@ void AEncounterPlayerBase::HandleOnBlockEnd()
 
 void AEncounterPlayerBase::HandleOnHitReceived(FVector ImpactPoint)
 {
-    if (ImpactPoint == FVector::ZeroVector || !PlayerDefination->HitReactMontage || !CombatComponent) return;
+    Super::HandleOnHitReceived(ImpactPoint);
+
+    if (!PlayerDefination->HitReactMontage || !CombatComponent) return;
 
     float Angle = CombatComponent->GetHitDirection(ImpactPoint);
     FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);

@@ -29,6 +29,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Attack")
 	FOnAttackEnd OnAttackEnd;
 
+protected:
+	virtual void HandleOnHitReceived(FVector ImpactPoint);
+
 
 
 private:

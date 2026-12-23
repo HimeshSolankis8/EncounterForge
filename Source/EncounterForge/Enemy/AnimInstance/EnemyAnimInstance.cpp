@@ -37,7 +37,7 @@ void UEnemyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// if MovementComponent isnt Valid, Dont Set Variables that are Depends on it
 	if (MovementCpo)
 	{
-		bIsAccelarating = GroundSpeed > 3.f && !MovementCpo->GetCurrentAcceleration().IsNearlyZero();
+		bIsAccelarating = GroundSpeed > 3.f;
 
 		bIsFalling = MovementCpo->IsFalling();
 	}

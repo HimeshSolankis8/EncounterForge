@@ -259,6 +259,7 @@ void UBaseCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitRes
 
 		HitActors.AddUnique(Hit.GetActor());
 		FDamageInfo ThisAttackDamageInfo = CurrentDamageInfo;
+		ThisAttackDamageInfo.ImpactPoint = Hit.ImpactPoint;
 
 
 		if (IDamageable* D = Cast<IDamageable>(Hit.GetActor())) 
@@ -275,10 +276,10 @@ void UBaseCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitRes
 
 
 
-float UBaseCombatComponent::GetHitDirection(FVector ImpactPoint)
+float UBaseCombatComponent::GetHitDirection(const FVector& ImpactPoint) const
 {
 	// Get Hit Direction Location form Impact Point and Owner Location
-
+	/*
 	FVector ToHitDirection{FVector::ZeroVector};
 
 	FVector OwnerLocation = GetOwner()->GetActorLocation();
@@ -286,7 +287,7 @@ float UBaseCombatComponent::GetHitDirection(FVector ImpactPoint)
 	ImpactPoint.Z = OwnerLocation.Z; // Align the Z coordinate with the owner's location
 
 	ToHitDirection = (ImpactPoint - OwnerLocation).GetSafeNormal();
-
+	
 
 
 	// Get Angle with Direction Vector
@@ -307,6 +308,19 @@ float UBaseCombatComponent::GetHitDirection(FVector ImpactPoint)
 	if (Delta.Z > 0) { Angle = -Angle; }
 
 	return Angle;
+	*/
+	const AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return 0.f;
+	}
+
+	// Impact point relative to the actor: X = forward, Y = right
+	const FVector LocalHit =
+		Owner->GetActorTransform().InverseTransformPositionNoScale(ImpactPoint);
+
+	// Range -180..180, positive = right, negative = left
+	return FMath::RadiansToDegrees(FMath::Atan2(LocalHit.Y, LocalHit.X));
 }
 
 FName UBaseCombatComponent::GetHitDirectionNameByAngle(float Angle)
