@@ -13,25 +13,18 @@ ABaseAOE::ABaseAOE()
 
 }
 
-// Called when the game starts or when spawned
-void ABaseAOE::BeginPlay()
+bool ABaseAOE::Trigger()
 {
-	Super::BeginPlay();
-	
-}
-
-// Called every frame
-void ABaseAOE::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
+	return false;
 }
 
 void ABaseAOE::SpawnAOESphere()
 {
+	if (!AOE) return;
+	
 	if (DebugAOESphere) 
 	{
-		DrawDebugSphere(GetWorld(), GetActorLocation(), AOERadius, 12, FColor::Cyan);
+		DrawDebugSphere(GetWorld(), GetActorLocation(), AOE->AOERadius, 12, FColor::Cyan);
 	}
 
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
@@ -39,15 +32,14 @@ void ABaseAOE::SpawnAOESphere()
 	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
 
 	TArray<AActor*> ActorsToIgnore;
-	if (IgnoreInstigator) { ActorsToIgnore.Add(GetInstigator()); }
-
-
+	if (!AOE->bShouldOwnerAffect) { ActorsToIgnore.Add(GetInstigator()); }
+	
 	TArray<AActor*> OutActors;
 
 	const bool bHit = UKismetSystemLibrary::SphereOverlapActors(
 		this,                                
 		GetActorLocation(),      
-		AOERadius,                               
+		AOE->AOERadius,                               
 		ObjectTypes,
 		nullptr,
 		ActorsToIgnore, 

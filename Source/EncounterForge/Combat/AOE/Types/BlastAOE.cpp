@@ -2,25 +2,70 @@
 
 
 #include "BlastAOE.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
+#include "Particles/ParticleSystem.h"
+#include "NiagaraSystem.h"
+#include "NiagaraFunctionLibrary.h"
 
 
 // Sets default values
 ABlastAOE::ABlastAOE()
 {
-	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
-}
-
-// Called when the game starts or when spawned
-void ABlastAOE::BeginPlay()
-{
-	Super::BeginPlay();
 	
 }
 
-// Called every frame
-void ABlastAOE::Tick(float DeltaTime)
+bool ABlastAOE::Trigger()
 {
-	Super::Tick(DeltaTime);
+	if (!AOE) return false;
+	
+	if (AOE->bShouldDelayBeforeBlast)
+	{
+		GetWorld()->GetTimerManager().SetTimer(DelayBlast, this, &ABlastAOE::PlayVFXandSOUND, AOE->DelayTime, false);
+	}
+	else
+	{
+		PlayVFXandSOUND();
+	}
+	return true;
 }
+
+void ABlastAOE::PlayVFXandSOUND()
+{
+	SpawnVFX();
+	PlaySound();
+}
+
+void ABlastAOE::SpawnVFX()
+{
+	if (!AOE) return;
+	
+	if (AOE->BlastNiagara)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, AOE->BlastNiagara, GetActorLocation(), GetActorRotation());
+		return;
+	}
+	else if (AOE->BlastParticle)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(this, AOE->BlastParticle, GetActorLocation(), GetActorRotation());
+		return;
+	}
+	else
+	{
+		return;
+	}
+}
+
+void ABlastAOE::PlaySound()
+{
+	if (!AOE) return;
+	if (AOE->BlastSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, AOE->BlastSound, GetActorLocation());
+		return;
+	}
+	
+	return;
+}
+
 

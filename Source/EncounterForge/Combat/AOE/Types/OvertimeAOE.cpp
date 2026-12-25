@@ -7,20 +7,28 @@
 // Sets default values
 AOvertimeAOE::AOvertimeAOE()
 {
-	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+
 }
 
-// Called when the game starts or when spawned
-void AOvertimeAOE::BeginPlay()
+bool AOvertimeAOE::Trigger()
 {
-	Super::BeginPlay();
+	if (!AOE) return false;
 	
+	return true;
 }
 
-// Called every frame
-void AOvertimeAOE::Tick(float DeltaTime)
+void AOvertimeAOE::PlayVFXandSOUND()
 {
-	Super::Tick(DeltaTime);
 }
+
+void AOvertimeAOE::SpawnVFX()
+{
+}
+
+void AOvertimeAOE::PlaySound()
+{
+}
+
+
+
 

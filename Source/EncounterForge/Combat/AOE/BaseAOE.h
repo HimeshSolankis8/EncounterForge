@@ -4,11 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "AOE_Defination.h"
 #include "BaseAOE.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAOESphereOverlapActors, TArray<AActor*>, OutActors);
-
 
 UCLASS()
 class ENCOUNTERFORGE_API ABaseAOE : public AActor
@@ -19,29 +19,19 @@ public:
 	// Sets default values for this actor's properties
 	ABaseAOE();
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
 
 public:
 
 	UFUNCTION(BlueprintCallable)
+	virtual bool Trigger();
+	
 	void SpawnAOESphere();
-
-
-	UPROPERTY(EditAnywhere, Category = "AOE")
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly,  Category = "AOE")
 	bool DebugAOESphere = false;
 
-	UPROPERTY(EditAnywhere, Category = "AOE")
-	bool IgnoreInstigator = true;
-
-	UPROPERTY(EditAnywhere, Category = "AOE")
-	float AOERadius = 200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AOE")
+	TObjectPtr<UAOE_Defination> AOE;
 
 
 	UPROPERTY(BlueprintAssignable, Category = "AOE")
