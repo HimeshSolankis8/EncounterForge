@@ -73,10 +73,6 @@ public: // Blocking Logic
 	void HandleBlockEnd();
 	
 	
-	void SetBlockingMontages(UAnimMontage* Start, UAnimMontage* End);
-	
-	
-	
 	
 	
 	

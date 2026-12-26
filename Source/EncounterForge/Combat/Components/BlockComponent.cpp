@@ -81,9 +81,3 @@ void UBlockComponent::OnNotifyBegin(FName NotifyName, const FBranchingPointNotif
 		}
 	}
 }
-
-void UBlockComponent::SetBlockingMontages(UAnimMontage* Start, UAnimMontage* End)
-{
-	StartBlockMontage = Start;
-	EndBlockMontage = End;
-}
