@@ -2,11 +2,11 @@
 
 
 #include "EncounterForge/Enemy/Archetypes/VeyrathRegular.h"
-#include "EncounterForge/Enemy/Combat/EnemyCombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "Components/WidgetComponent.h"
 #include "KismetAnimationLibrary.h"
 #include "Animation/AnimInstance.h"
+#include "EncounterForge/Combat/CombatComponent.h"
 #include "EncounterForge/Widgets/HealthWidget.h"
 
 AVeyrathRegular::AVeyrathRegular()
@@ -76,7 +76,7 @@ void AVeyrathRegular::KickAttack()
 
 	if (Kick)
 	{
-		GetEnemyCombat()->InitializeAttackObject(thisDamageInfo);
+		CombatComponent->InitializeAttackObject(thisDamageInfo);
 		PlayAnimMontage(Kick);
 
 		FOnMontageEnded KickEndDelegate = FOnMontageEnded::CreateWeakLambda(this,

@@ -62,6 +62,10 @@ public:
 		meta = (EditCondition = "bIsOvertimeAOE", EditConditionHides))
 	int32 NumPulses = 2;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Properties", 
+		meta = (EditCondition = "bIsOvertimeAOE", EditConditionHides))
+	float OvertimeDuration = 3.f;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visual", 
 	meta = (EditCondition = "bIsOvertimeAOE", EditConditionHides))
 	TObjectPtr<UNiagaraSystem> OvertimeNiagara;

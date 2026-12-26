@@ -21,33 +21,30 @@ protected:
 	
 	virtual void BeginPlay() override;
 
-public:	
-	virtual void Tick(float DeltaTime) override;
-
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 protected:
-
 	/**
 	* COMPONENTS
 	*/
 	
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	class UDamageableComponent* DamageableComponent;
 
-	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	class UCombatComponent* CombatComponent;
 
 
 public:
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	ETeamType MyTeam = ETeamType::ETT_A;
-
-
+	
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
 	
-
+	UFUNCTION(BlueprintPure, Category = "Components")
+	FORCEINLINE UCombatComponent* GetCombat() const { return CombatComponent; }
+	
+	
 protected:
 	UFUNCTION()
 	virtual void HandleOnHealthChanged(float Percentage);

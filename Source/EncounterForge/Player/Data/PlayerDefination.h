@@ -29,7 +29,7 @@ public:
 	float MaxStamina{ 100.f };
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
-	float MaxBlockArmor{ 100.f };
+	float MaxPoise{ 100.f };
 	
 
 
@@ -65,12 +65,6 @@ public:
 	// Animation
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> HitReactMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> DeathMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> PrimaryComboMontage{};
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
@@ -81,12 +75,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> DodgeMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> BlockStartMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> BlockEndMontage{};
+	
 
 
 

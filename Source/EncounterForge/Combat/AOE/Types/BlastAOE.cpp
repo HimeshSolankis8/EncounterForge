@@ -2,6 +2,8 @@
 
 
 #include "BlastAOE.h"
+#include "TimerManager.h"
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Particles/ParticleSystem.h"
@@ -21,22 +23,23 @@ bool ABlastAOE::Trigger()
 	
 	if (AOE->bShouldDelayBeforeBlast)
 	{
-		GetWorld()->GetTimerManager().SetTimer(DelayBlast, this, &ABlastAOE::PlayVFXandSOUND, AOE->DelayTime, false);
+		GetWorld()->GetTimerManager().SetTimer(DelayBlast, this, &ABlastAOE::ExecuteAOE, AOE->DelayTime, false);
 	}
 	else
 	{
-		PlayVFXandSOUND();
+		ExecuteAOE();
 	}
 	return true;
 }
 
-void ABlastAOE::PlayVFXandSOUND()
+void ABlastAOE::ExecuteAOE()
 {
-	SpawnVFX();
+	ActivateAOE();
+	SpawnEffects();
 	PlaySound();
 }
 
-void ABlastAOE::SpawnVFX()
+void ABlastAOE::SpawnEffects()
 {
 	if (!AOE) return;
 	
@@ -58,13 +61,9 @@ void ABlastAOE::SpawnVFX()
 
 void ABlastAOE::PlaySound()
 {
-	if (!AOE) return;
-	if (AOE->BlastSound)
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, AOE->BlastSound, GetActorLocation());
-		return;
-	}
+	if (!AOE && !AOE->BlastSound) return;
 	
+	UGameplayStatics::PlaySoundAtLocation(this, AOE->BlastSound, GetActorLocation());
 	return;
 }
 

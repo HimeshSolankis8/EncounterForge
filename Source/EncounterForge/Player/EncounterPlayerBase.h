@@ -13,8 +13,10 @@
  */
 
 class UInputAction;
+class UAnimMontage;
+class UPlayerActionComponent;
+
 struct FInputActionValue;
-class UPlayerCombatComponent;
 
 UCLASS()
 class ENCOUNTERFORGE_API AEncounterPlayerBase : public AEncounterCharacterBase
@@ -25,16 +27,16 @@ public:
 
 	AEncounterPlayerBase();
 
-
+protected:
+	
 	virtual void HandleOnHitReceived(FVector ImpactPoint) override;
 	virtual void HandleOnDead() override;
 
 
 protected:
+	virtual void BeginPlay() override;
 
-	// Called when the game starts or when spawned
-	void BeginPlay() override;
-
+public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 
@@ -44,6 +46,12 @@ private: // Varaibles & Functions
 	EPlayerActionStates CurActionState = EPlayerActionStates::EPAS_Unoccupied;
 
 public: // Varaibles & Functions
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aurora Animation")
+	TObjectPtr<UAnimMontage> HitReactMontage{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aurora Animation")
+	TObjectPtr<UAnimMontage> DeathMontage{};
 
 	UPROPERTY(EditAnywhere, Category = "Defination")
 	UPlayerDefination* PlayerDefination;
@@ -57,21 +65,33 @@ public: // Varaibles & Functions
 
 public: // Components
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	/*
+	 * Engine Compos
+	 */
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class UCameraComponent> FollowCamera;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class USpringArmComponent> CameraBoom;
+	
+	
+	/*
+	 * Encounter Compos
+	 */
 
-	UPROPERTY()
-	UPlayerCombatComponent* CombatComponent;
-
-
-	UFUNCTION(BlueprintPure)
-	UPlayerCombatComponent* GetPlayerCombatCompo() const;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	UPlayerActionComponent* ActionComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	class UDodgeComponent* DodgeComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	class UBlockComponent* BlockComponent;
 
 	UFUNCTION()
 	void HandleOnBlockEnd();
+
 
 
 protected: // Inputs & Handles	

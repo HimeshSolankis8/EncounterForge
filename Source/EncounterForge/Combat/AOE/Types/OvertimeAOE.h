@@ -15,11 +15,17 @@ public:
 	// Sets default values for this actor's properties
 	AOvertimeAOE();
 	
+	
+	FTimerHandle OvertimeAOE;
+	FTimerHandle DestroyAOE;
+	
+	void DestroyAOEOvertime();
+	
 	virtual bool Trigger() override;
 	
-	void PlayVFXandSOUND();
+	void ExecuteAOE();
 	
-	void SpawnVFX();
+	void SpawnEffects();
 	void PlaySound();
 	
 };

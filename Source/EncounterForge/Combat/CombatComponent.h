@@ -5,31 +5,22 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageInfo.h"
-#include "BaseCombatComponent.generated.h"
+#include "CombatComponent.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHitTraceTick);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FStartHitTraceTick);
 
 
 
-UCLASS( Blueprintable, BlueprintType, ClassGroup = (Custom), meta=(BlueprintSpawnableComponent) )
-class ENCOUNTERFORGE_API UBaseCombatComponent : public UActorComponent
+UCLASS()
+class ENCOUNTERFORGE_API UCombatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:	
 	// Sets default values for this component's properties
-	UBaseCombatComponent();
-
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
+	UCombatComponent();
 
 public: // Stamina
 
@@ -73,13 +64,13 @@ public: // Stamina
 	UFUNCTION(BlueprintPure, Category = "Stamina")
 	FORCEINLINE bool HasEnoughStamina(float StaminaCost) const { return Stamina >= StaminaCost; }
 
-	UFUNCTION(Category = "Stamina")
+	UFUNCTION()
 	FORCEINLINE float StaminaRegenRate() { return StaminaRegeneratePerSecond/30.0f; }
 
-	UFUNCTION(Category = "Stamina")
+	UFUNCTION()
 	float IncreaseStamina(float Amount);
 
-	UFUNCTION(Category = "Stamina")
+	UFUNCTION()
 	float DecreaseStamina(float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Stamina")
@@ -119,7 +110,7 @@ public: // Hit Traces
 	void InitializeAttackObject(const FDamageInfo DamageInfo);
 
 	UPROPERTY(BlueprintCallable, BlueprintAssignable, Category = "Hit Trace")
-	FOnHitTraceTick OnHitTraceTick;
+	FStartHitTraceTick StartHitTraceTick;
 
 
 public: // Helper

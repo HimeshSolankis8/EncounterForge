@@ -3,7 +3,7 @@
 
 #include "EncounterCharacterBase.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
-#include "EncounterForge/Combat/BaseCombatComponent.h"
+#include "EncounterForge/Combat/CombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -12,24 +12,16 @@
 
 
 // =============================================================================================================
-// -----------------Defaults/BeginPlay/Tick-----------------
+// -----------------Defaults/BeginPlay-----------------
 // =============================================================================================================
 
 
 AEncounterCharacterBase::AEncounterCharacterBase()
 {
- 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
-
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
-	
-
-
-
-
+	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 }
-
 
 void AEncounterCharacterBase::BeginPlay()
 {
@@ -46,24 +38,6 @@ void AEncounterCharacterBase::BeginPlay()
 
 	
 }
-
-// Called every frame
-void AEncounterCharacterBase::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
-
-// Called to bind functionality to input
-void AEncounterCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
-}
-
-
-
-
 
 
 // =============================================================================================================
@@ -123,9 +97,6 @@ void AEncounterCharacterBase::SetShouldInvincible(bool bInShouldInvincible)
 * Combat Interface
 */
 
-
-
-
 ETeamType AEncounterCharacterBase::GetTeam_Implementation()
 {
 	return MyTeam;
@@ -135,8 +106,6 @@ void AEncounterCharacterBase::OnDeathEnd_Implementation()
 {
 	return;
 }
-
-
 
 
 // =============================================================================================================
@@ -160,6 +129,7 @@ void AEncounterCharacterBase::HandleOnHitReceived(FVector ImpactPoint)
 void AEncounterCharacterBase::HandleOnDead()
 {
 	// Handle death event here
+	GetCharacterMovement()->StopMovementImmediately();
 	
 	// Stop all montages when the character dies
 	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
@@ -169,9 +139,7 @@ void AEncounterCharacterBase::HandleOnDead()
 
 	// Disable character movement when dead and Give the character physics simulation to ragdoll
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	GetCharacterMovement()->StopMovementImmediately();
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
 	GetMesh()->SetSimulatePhysics(true);
-
-
+	
 }

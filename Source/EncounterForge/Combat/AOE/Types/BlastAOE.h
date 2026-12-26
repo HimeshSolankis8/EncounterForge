@@ -18,10 +18,10 @@ public:
 	
 	virtual bool Trigger() override;
 	
-	void PlayVFXandSOUND();
+	virtual void ExecuteAOE() override;
 	
-	void SpawnVFX();
-	void PlaySound();
+	virtual void SpawnEffects() override;
+	virtual void PlaySound() override;
 	
 	
 };

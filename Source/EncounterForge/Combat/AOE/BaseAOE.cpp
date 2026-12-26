@@ -18,7 +18,7 @@ bool ABaseAOE::Trigger()
 	return false;
 }
 
-void ABaseAOE::SpawnAOESphere()
+void ABaseAOE::ActivateAOE()
 {
 	if (!AOE) return;
 	
@@ -47,5 +47,17 @@ void ABaseAOE::SpawnAOESphere()
 
 	if (bHit) { OnAOESphereOverlapActors.Broadcast(OutActors); }
 
+}
+
+void ABaseAOE::ExecuteAOE()
+{
+}
+
+void ABaseAOE::SpawnEffects()
+{
+}
+
+void ABaseAOE::PlaySound()
+{
 }
 

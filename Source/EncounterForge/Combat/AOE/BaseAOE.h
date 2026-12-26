@@ -25,7 +25,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual bool Trigger();
 	
-	void SpawnAOESphere();
+	void ActivateAOE();
+	virtual void ExecuteAOE();
+	
+	virtual void SpawnEffects();
+	virtual void PlaySound();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly,  Category = "AOE")
 	bool DebugAOESphere = false;

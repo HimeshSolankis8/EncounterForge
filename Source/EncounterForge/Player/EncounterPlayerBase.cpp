@@ -2,19 +2,27 @@
 
 
 #include "EncounterForge/Player/EncounterPlayerBase.h"
-#include "EncounterForge/Player/Combat/PlayerCombatComponent.h"
-#include "EncounterForge/Combat/Damageable/DamageableComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "EncounterForge/Combat/Damageable/DamageInfo.h"
-#include "Camera/CameraComponent.h"
-#include "Components/CapsuleComponent.h"
-#include "Kismet/KismetMathLibrary.h"
-#include "GameFramework/SpringArmComponent.h"
+#include "Engine/Engine.h"
+
+// Engine Components
 #include "EnhancedInputComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 
+// New Components
+#include "EncounterForge/Combat/Damageable/DamageableComponent.h"
+#include "EncounterForge/Combat/CombatComponent.h"
+#include "EncounterForge/Player/Combat/PlayerActionComponent.h"
+#include "EncounterForge/Combat/Components/BlockComponent.h"
+#include "EncounterForge/Combat/Components/DodgeComponent.h"
 
+// Libraries
+#include "Kismet/KismetMathLibrary.h"
 
+// Data
 
+#include "EncounterForge/Combat/Damageable/DamageInfo.h"
 
 
 // =============================================================================================================
@@ -23,13 +31,14 @@
 
 AEncounterPlayerBase::AEncounterPlayerBase() 
 {
-
     MyTeam = ETeamType::ETT_B;
 
+    // Components Creation
+    ActionComponent = CreateDefaultSubobject<UPlayerActionComponent>(TEXT("ActionComponent"));
+    DodgeComponent = CreateDefaultSubobject<UDodgeComponent>(TEXT("DodgeComponent"));
+    BlockComponent = CreateDefaultSubobject<UBlockComponent>(TEXT("BlockComponent"));
 
-    CombatComponent = CreateDefaultSubobject<UPlayerCombatComponent>(TEXT("CombatComponent"));
-
-    // Components
+    // Components Setup
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(GetRootComponent());
     CameraBoom->TargetArmLength = 400.f;
@@ -44,14 +53,15 @@ void AEncounterPlayerBase::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (GetPlayerCombatCompo())
+    if (ActionComponent)
     {
-        // SetValues
-        GetPlayerCombatCompo()->DodgeTable = PlayerDefination->DodgeTable;
-        
         // Delegates
-        GetPlayerCombatCompo()->OnActionStateChanged.AddDynamic(this, &AEncounterPlayerBase::OnActionStateChanged);
-        GetPlayerCombatCompo()->OnBlockingEnd.AddDynamic(this, &AEncounterPlayerBase::HandleOnBlockEnd);
+        ActionComponent->OnActionStateChanged.AddDynamic(this, &AEncounterPlayerBase::OnActionStateChanged);
+    }
+    
+    if (BlockComponent)
+    {
+        BlockComponent->BlockingEnd.AddDynamic(this, &AEncounterPlayerBase::HandleOnBlockEnd);
     }
 
 }
@@ -83,9 +93,6 @@ void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void AEncounterPlayerBase::MoveForward(const FInputActionValue& Value)
 {
-
-    if (!GetPlayerCombatCompo()) return;
-
     const float Scale = Value.Get<float>();
 
     const FRotator YawRot(0.f, GetControlRotation().Yaw, 0.f); // Pitch, Yaw, Roll
@@ -96,8 +103,6 @@ void AEncounterPlayerBase::MoveForward(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::MoveRight(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo()) return;
-
     const float Scale = Value.Get<float>();
 
     const FRotator YawRot(0.f, GetControlRotation().Yaw, GetControlRotation().Roll); // Pitch, Yaw, Roll
@@ -108,8 +113,6 @@ void AEncounterPlayerBase::MoveRight(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::JumpSprint(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo()) return;
-
     Jump();
 }
 
@@ -122,7 +125,7 @@ void AEncounterPlayerBase::MouseLook(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo()) return;
+    if (!ActionComponent || !CombatComponent) return;
 
     FDamageInfo thisDamageInfo;
     thisDamageInfo.DamageAmount = 20.f;
@@ -140,57 +143,57 @@ void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 
         if (GetCharacterMovement()->IsFalling())
         {
-            GetPlayerCombatCompo()->HandleJumpAttack(PlayerDefination->AirSlashMontage);
+            ActionComponent->HandleJumpAttack(PlayerDefination->AirSlashMontage);
             return;
         }
 
-        GetPlayerCombatCompo()->HandlePrimaryAttackStart(PlayerDefination->PrimaryComboMontage);
+        ActionComponent->HandlePrimaryAttackStart(PlayerDefination->PrimaryComboMontage);
         return;
     }
 
     else if (GetCurrentActionState() == EPlayerActionStates::EPAS_Attack)
     {
-        GetPlayerCombatCompo()->HandlePrimaryAttackCombo();
+        ActionComponent->HandlePrimaryAttackCombo();
     }
 
     return;
-
 }
 
 void AEncounterPlayerBase::Dodge(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+    if (!DodgeComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
 
     CurActionState = EPlayerActionStates::EPAS_Dodge;
-    GetPlayerCombatCompo()->HandleDodgeInput(PlayerDefination->DodgeMontage);
+    DodgeComponent->ExecuteDodge();
 }
 
 void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+    if (!ActionComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
 
     CurActionState = EPlayerActionStates::EPAS_Healing;
 
-    GetPlayerCombatCompo()->HandleHealing(PlayerDefination->HealingMontage);
+    ActionComponent->HandleHealing(PlayerDefination->HealingMontage);
 
 }
 
 void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo() || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
-
+    if (GEngine)
+    {
+       GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Hello World!"));
+    }
+    
+    if (!BlockComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+    
     GetDamageable()->SetBlocking(true);
-
-    GetPlayerCombatCompo()->HandleBlockStart(PlayerDefination->BlockStartMontage);
-
+    BlockComponent->HandleBlockStart();
 }
 
 void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
 {
-    if (!GetPlayerCombatCompo()) return;
-
-    GetPlayerCombatCompo()->HandleBlockEnd(PlayerDefination->BlockEndMontage);
-
+    if (!BlockComponent) return;
+    BlockComponent->HandleBlockEnd();
 }
 
 
@@ -209,15 +212,15 @@ void AEncounterPlayerBase::HandleOnHitReceived(FVector ImpactPoint)
 {
     Super::HandleOnHitReceived(ImpactPoint);
 
-    if (!PlayerDefination->HitReactMontage || !CombatComponent) return;
+    if (!HitReactMontage || !ActionComponent) return;
 
     float Angle = CombatComponent->GetHitDirection(ImpactPoint);
     FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);
 
     if (GetMesh()->GetAnimInstance())
     {
-        PlayAnimMontage(PlayerDefination->HitReactMontage);
-        GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, PlayerDefination->HitReactMontage);
+        PlayAnimMontage(HitReactMontage);
+        GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, HitReactMontage);
     }
 }
 
@@ -225,12 +228,10 @@ void AEncounterPlayerBase::HandleOnDead()
 {
     Super::HandleOnDead();
 
-    if (!PlayerDefination->DeathMontage || !CombatComponent || !GetMesh()->GetAnimInstance()) return;
+    if (!DeathMontage || !ActionComponent || !GetMesh()->GetAnimInstance()) return;
 
-    UAnimMontage* Death = PlayerDefination->DeathMontage;
-
-    if (!Death) return;
-    PlayAnimMontage(Death);
+    if (!DeathMontage) return;
+    PlayAnimMontage(DeathMontage);
 
     FOnMontageEnded DeathEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
         [this](UAnimMontage* Montage, bool Interrupted)
@@ -238,7 +239,7 @@ void AEncounterPlayerBase::HandleOnDead()
             Destroy();
         });
 
-    GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(DeathEndDelegate, Death);
+    GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(DeathEndDelegate, DeathMontage);
 }
 
 
@@ -250,11 +251,6 @@ void AEncounterPlayerBase::HandleOnDead()
 void AEncounterPlayerBase::OnActionStateChanged(EPlayerActionStates NewState)
 {
     CurActionState = NewState;
-}
-
-UPlayerCombatComponent* AEncounterPlayerBase::GetPlayerCombatCompo() const
-{
-    return Cast<UPlayerCombatComponent>(CombatComponent);
 }
 
 

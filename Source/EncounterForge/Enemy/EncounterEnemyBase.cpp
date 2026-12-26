@@ -2,8 +2,9 @@
 
 
 #include "EncounterForge/Enemy/EncounterEnemyBase.h"
+
+#include "EncounterForge/Combat/CombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
-#include "EncounterForge/Enemy/Combat/EnemyCombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EncounterForge/Enemy/Controller/EnemyAIC.h"
 
@@ -15,9 +16,6 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 	// Set The Controller
 	AIControllerClass = AEnemyAIC::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-
-	//Components
-	EnemyCombat = CreateDefaultSubobject<UEnemyCombatComponent>(TEXT("EnemyCombat"));
 
 	// Setup Defination
 	if (EnemyDefination)
@@ -31,24 +29,16 @@ void AEncounterEnemyBase::HandleOnHitReceived(FVector ImpactPoint)
 {
 	Super::HandleOnHitReceived(ImpactPoint);
 
-	if (!EnemyDefination->HitReactMontage || !EnemyCombat) return;
+	if (!EnemyDefination->HitReactMontage || !CombatComponent) return;
 
-	float Angle = EnemyCombat->GetHitDirection(ImpactPoint);
-	FName SectionName = EnemyCombat->GetHitDirectionNameByAngle(Angle);
+	float Angle = CombatComponent->GetHitDirection(ImpactPoint);
+	FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);
 
 	if (GetMesh()->GetAnimInstance())
 	{
 		PlayAnimMontage(EnemyDefination->HitReactMontage);
 		GetMesh()->GetAnimInstance()->Montage_JumpToSection(SectionName, EnemyDefination->HitReactMontage);
 	}
-}
-
-UEnemyCombatComponent* AEncounterEnemyBase::GetEnemyCombat()
-{
-	if (!EnemyCombat) return nullptr;
-	
-	return EnemyCombat;
-
 }
 
 bool AEncounterEnemyBase::GetIsEnemyDead()

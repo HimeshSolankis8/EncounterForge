@@ -36,9 +36,6 @@ protected:
 
 private:
 
-	UPROPERTY()
-	class UEnemyCombatComponent* EnemyCombat;
-
 
 
 public:
@@ -46,10 +43,7 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Enemy")
 	TObjectPtr<UEnemyDefination> EnemyDefination;
-
-	UFUNCTION(BlueprintPure)
-	UEnemyCombatComponent* GetEnemyCombat();
-
+	
 
 
 

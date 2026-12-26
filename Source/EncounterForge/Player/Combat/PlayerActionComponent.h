@@ -3,51 +3,31 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EncounterForge/Combat/BaseCombatComponent.h"
+#include "Components/ActorComponent.h"
 #include "EncounterForge/Player/Data/DodgeData.h"
 #include "EncounterForge/Player/Data/PlayerDataTypes.h"
-#include "PlayerCombatComponent.generated.h"
+#include "PlayerActionComponent.generated.h"
 
-/**
- *  
- */
 class UAnimMontage;
+
 
  /**
   *  Delegates
   */
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnActionStateChanged, EPlayerActionStates, NewState);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBlockingEnd);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnComboWindow);
 
-
-UENUM(BlueprintType)
-enum class EBlockingState : uint8
-{
-	EBS_NotBlocking   UMETA(DisplayName = "NotBlocking"),
-	EBS_TryToBlock   UMETA(DisplayName = "TryToBlock"),
-	EBS_EndBlock   UMETA(DisplayName = "EndBlock"),
-	EBS_BlockingLoop   UMETA(DisplayName = "BlockingLoop"),
-
-	EBS_MAX UMETA(Hidden)
-};
-
-
-
 UCLASS()
-class ENCOUNTERFORGE_API UPlayerCombatComponent : public UBaseCombatComponent
+class ENCOUNTERFORGE_API UPlayerActionComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
-	UPlayerCombatComponent();
+	UPlayerActionComponent();
 
 	UPROPERTY(BlueprintAssignable)
 	FOnActionStateChanged OnActionStateChanged;
-
-	UPROPERTY(BlueprintAssignable)
-	FOnBlockingEnd OnBlockingEnd;
 
 	UPROPERTY(BlueprintAssignable)
 	FOnComboWindow OnComboWindow;
@@ -55,16 +35,6 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
-
-
-public: // Dodge
-
-	float GetDodgeDirection();
-
-	FName GetDogdeName(float Angle);
-
-	UPROPERTY(EditAnywhere, Category = "Data")
-	TObjectPtr<UDataTable> DodgeTable;
 
 
 public: // Delegates
@@ -82,18 +52,19 @@ public: // Helper
 
 	UFUNCTION()
 	class UAnimInstance* GetPlayerAnimInstance();
+	
+public: // Animations
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> PrimaryComboMontage{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> AirSlashMontage{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> HealingMontage{};
 
 public: // Inputing Handling Functions
-
-
-	UFUNCTION()
-	void HandleDodgeInput(UAnimMontage* Montage);
-
-	UFUNCTION()
-	void HandleBlockStart(UAnimMontage* Montage);
-
-	UFUNCTION()
-	void HandleBlockEnd(UAnimMontage* Montage);
 
 	UFUNCTION()
 	void HandleHealing(UAnimMontage* Montage);
@@ -130,11 +101,11 @@ public: // Attacks
 	void OnComboWindowClose();
 
 private:
-
-
+	
+	/*
 	UPROPERTY()
 	EBlockingState CurrentBlockingState = EBlockingState::EBS_NotBlocking;
-
+	*/
 
 	
 };
