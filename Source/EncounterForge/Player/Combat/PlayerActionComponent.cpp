@@ -14,12 +14,20 @@ UPlayerActionComponent::UPlayerActionComponent()
 void UPlayerActionComponent::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// Binding Delegates
-	if (GetPlayerAnimInstance())
+	if (GetOwner())
 	{
-		GetPlayerAnimInstance()->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UPlayerActionComponent::OnNotifyBegin);
-		GetPlayerAnimInstance()->OnPlayMontageNotifyEnd.AddUniqueDynamic(this, &UPlayerActionComponent::OnNotifyEnd);
+		OwningPlayer = Cast<AEncounterPlayerBase>(GetOwner());
+		
+		if (OwningPlayer)
+		{
+			PlayerAnimInstance = OwningPlayer->GetMesh()->GetAnimInstance();
+			
+			if (PlayerAnimInstance)
+			{
+				PlayerAnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UPlayerActionComponent::OnNotifyBegin);
+				PlayerAnimInstance->OnPlayMontageNotifyEnd.AddUniqueDynamic(this, &UPlayerActionComponent::OnNotifyEnd);
+			}
+		}
 	}
 }
 
@@ -28,25 +36,26 @@ void UPlayerActionComponent::BeginPlay()
 // ----------------- Input Handlers -----------------
 // =============================================================================================================
 
-void UPlayerActionComponent::HandleHealing(UAnimMontage* Montage)
+void UPlayerActionComponent::HandleHealing()
 {
-	if (!GetPlayer() || !Montage) return;
+	if (!OwningPlayer || !HealingMontage) return;
 
-	if (GetPlayerAnimInstance())
+	if (PlayerAnimInstance)
 	{
-		GetPlayer()->PlayAnimMontage(Montage);
+		OwningPlayer->PlayAnimMontage(HealingMontage);
 	}
 
 }
 
-void UPlayerActionComponent::HandlePrimaryAttackStart(UAnimMontage* Montage)
+void UPlayerActionComponent::HandlePrimaryAttackStart()
 {
-	if (!GetPlayer() || !Montage) return;
+	if (!OwningPlayer || PrimaryComboMontages.IsEmpty()) return;
 
-	if (GetPlayerAnimInstance())
+	if (PlayerAnimInstance)
 	{
-		GetPlayer()->PlayAnimMontage(Montage);
-		GetPlayerAnimInstance()->Montage_JumpToSection(FName("Combo"), Montage);
+		UAnimMontage* CurAttack = PrimaryComboMontages[FMath::RandRange(0, PrimaryComboMontages.Num() - 1)];
+		
+		OwningPlayer->PlayAnimMontage(CurAttack);
 
 		FOnMontageEnded PrimaryAttackEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
 			[this](UAnimMontage* NewMontage, bool bInterrupted)
@@ -55,15 +64,15 @@ void UPlayerActionComponent::HandlePrimaryAttackStart(UAnimMontage* Montage)
 			});
 
 		// Must be called AFTER Montage_Play
-		GetPlayerAnimInstance()->Montage_SetEndDelegate(PrimaryAttackEndDelegate, Montage);
+		PlayerAnimInstance->Montage_SetEndDelegate(PrimaryAttackEndDelegate, CurAttack);
 	}
 }
 
-void UPlayerActionComponent::HandleJumpAttack(UAnimMontage* Montage)
+void UPlayerActionComponent::HandleJumpAttack()
 {
-	if (!GetPlayer() || !Montage || !GetPlayerAnimInstance()) return;
+	if (!OwningPlayer || !AirSwingMontage || !PlayerAnimInstance) return;
 
-	GetPlayer()->PlayAnimMontage(Montage);
+	OwningPlayer->PlayAnimMontage(AirSwingMontage);
 
 	FOnMontageEnded JumpAttackEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
 		[this](UAnimMontage* NewMontage, bool bInterrupted)
@@ -72,7 +81,7 @@ void UPlayerActionComponent::HandleJumpAttack(UAnimMontage* Montage)
 		});
 
 	// Must be called AFTER Montage_Play
-	GetPlayerAnimInstance()->Montage_SetEndDelegate(JumpAttackEndDelegate, Montage);
+	PlayerAnimInstance->Montage_SetEndDelegate(JumpAttackEndDelegate, AirSwingMontage);
 }
 
 void UPlayerActionComponent::HandlePrimaryAttackCombo()
@@ -85,7 +94,7 @@ void UPlayerActionComponent::HandlePrimaryAttackEnd()
 	OnAttackEnd();
 }
 
-void UPlayerActionComponent::OnAttackEnd()
+void UPlayerActionComponent::OnAttackEnd() const
 {
 	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
 }
@@ -107,9 +116,9 @@ void UPlayerActionComponent::OnComboWindowClose()
 	
 	if (!bSaveCombo)
 	{
-		if (GetPlayerAnimInstance())
+		if (PlayerAnimInstance)
 		{
-			GetPlayerAnimInstance()->StopAllMontages(0.2f);
+			PlayerAnimInstance->StopAllMontages(0.2f);
 		}
 			
 	}
@@ -124,9 +133,9 @@ void UPlayerActionComponent::OnNotifyBegin(FName NotifyName, const FBranchingPoi
 {
 	if (NotifyName == TEXT("Heal"))
 	{
-		if (!GetPlayer() || !GetPlayer()->GetDamageable()) return;
+		if (!OwningPlayer || !OwningPlayer->GetDamageable()) return;
 
-		GetPlayer()->GetDamageable()->IncreaseHealth(10.f);
+		OwningPlayer->GetDamageable()->IncreaseHealth(10.f);
 		OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
 
 	}
@@ -143,25 +152,4 @@ void UPlayerActionComponent::OnNotifyEnd(FName NotifyName, const FBranchingPoint
 	{
 		OnComboWindowClose();
 	}
-}
-
-
-
-
-// =============================================================================================================
-// ----------------- Getters & Setters -----------------
-// =============================================================================================================
-
-AEncounterPlayerBase* UPlayerActionComponent::GetPlayer()
-{
-	if (!GetOwner()) return nullptr;
-
-	return Cast<AEncounterPlayerBase>(GetOwner());
-}
-
-UAnimInstance* UPlayerActionComponent::GetPlayerAnimInstance()
-{
-	if (!GetOwner() || !GetPlayer()) return nullptr;
-
-	return GetPlayer()->GetMesh()->GetAnimInstance();
 }

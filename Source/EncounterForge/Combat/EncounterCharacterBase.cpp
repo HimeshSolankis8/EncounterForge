@@ -49,11 +49,11 @@ void AEncounterCharacterBase::BeginPlay()
 * Damageable Interface
 */
 
-bool AEncounterCharacterBase::TakeDamage(const FDamageInfo& DamageInfo)
+bool AEncounterCharacterBase::TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint)
 {
 	if (DamageableComponent)
 	{
-		return DamageableComponent->TakeDamage(DamageInfo);
+		return DamageableComponent->TakeDamage(DamageCauser, DamageInfo, ImpactPoint);
 	}
 	return false;
 }
@@ -121,7 +121,7 @@ void AEncounterCharacterBase::HandleOnHealthChanged(float Percentage)
 	// Handle health change event here
 }
 
-void AEncounterCharacterBase::HandleOnHitReceived(FVector ImpactPoint)
+void AEncounterCharacterBase::HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint)
 {
 	// Handle hit received event here
 }

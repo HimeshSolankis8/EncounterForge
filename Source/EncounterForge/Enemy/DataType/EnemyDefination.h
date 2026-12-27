@@ -51,7 +51,7 @@ public:
 	float MaxStamina{ 100.f };
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
-	float MaxBlockArmor{ 100.f };
+	float MaxPoise{ 100.f };
 
 
 

@@ -223,12 +223,10 @@ void UCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>
 
 		HitActors.AddUnique(Hit.GetActor());
 		FDamageInfo ThisAttackDamageInfo = CurrentDamageInfo;
-		ThisAttackDamageInfo.ImpactPoint = Hit.ImpactPoint;
-
-
+		
 		if (IDamageable* D = Cast<IDamageable>(Hit.GetActor())) 
 		{
-			bool bTakeDamage = D->TakeDamage(ThisAttackDamageInfo);
+			bool bTakeDamage = D->TakeDamage(GetOwner(),ThisAttackDamageInfo, Hit.ImpactPoint);
 		}
 	}
 }

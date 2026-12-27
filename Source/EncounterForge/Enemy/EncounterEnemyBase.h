@@ -30,7 +30,7 @@ public:
 	FOnAttackEnd OnAttackEnd;
 
 protected:
-	virtual void HandleOnHitReceived(FVector ImpactPoint);
+	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint);
 
 
 

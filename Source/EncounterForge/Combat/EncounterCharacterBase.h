@@ -50,7 +50,7 @@ protected:
 	virtual void HandleOnHealthChanged(float Percentage);
 
 	UFUNCTION()
-	virtual void HandleOnHitReceived(FVector ImpactPoint);
+	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint);
 
 	UFUNCTION()
 	virtual void HandleOnDead();
@@ -64,7 +64,7 @@ public: // Interface Implementations
 	*/
 
 	// This function will be called when the character takes damage
-	virtual bool TakeDamage(const FDamageInfo& DamageInfo) override;
+	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) override;
 
 	// Returns the current health percentage of the character
 	virtual float GetHealth() const override;

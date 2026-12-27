@@ -25,9 +25,9 @@ AEncounterEnemyBase::AEncounterEnemyBase()
 	}
 }
 
-void AEncounterEnemyBase::HandleOnHitReceived(FVector ImpactPoint)
+void AEncounterEnemyBase::HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint)
 {
-	Super::HandleOnHitReceived(ImpactPoint);
+	Super::HandleOnHitReceived(bShouldKnockback, ImpactPoint);
 
 	if (!EnemyDefination->HitReactMontage || !CombatComponent) return;
 

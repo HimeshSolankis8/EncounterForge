@@ -6,39 +6,17 @@
 // Sets default values for this component's properties
 UDamageableComponent::UDamageableComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = false;
-
-	// ...
-
 
 }
 
-
-// Called when the game starts
 void UDamageableComponent::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ...
-	
 }
-
-
-// Called every frame
-void UDamageableComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
-}
-
-
 
 //======================================================================================================================================================
 
-bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
+bool UDamageableComponent::TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint)
 {
 	// If the actor is dead or invincible, it cannot take damage
 	if (bIsDead || bIsInvincible) return false;
@@ -46,16 +24,16 @@ bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 	// if Receiver can Block this Coming Attack then do this all
 	if (bIsBlocking && DamageInfo.bCanBeBlocked)
 	{
-		OnBlocking.Broadcast(DamageInfo.bCanBeParried, DamageInfo.DamageCauser);
+		OnBlocking.Broadcast(DamageInfo.bCanBeParried, DamageCauser);
 
-		DecreaseBlockArmor(DamageInfo.DamageAmount * 0.3f);
+		DecreasePoise(DamageInfo.DamageAmount * 0.3f);
 
-		if (BlockArmor <= 0.0f) 
+		if (Poise <= 0.0f) 
 		{
 
 			bIsBlocking = false;
 
-			OnBlockCracked.Broadcast();
+			OnPoiseCracked.Broadcast();
 
 			return true;
 	
@@ -78,7 +56,7 @@ bool UDamageableComponent::TakeDamage(const FDamageInfo& DamageInfo)
 		// Broadcast the OnHitReceived event if the actor is not dead and can be interrupted
 		if (bShouldInterrupt || DamageInfo.bShouldForceInterrupt)
 		{
-			OnHitReceived.Broadcast(DamageInfo.ImpactPoint);
+			OnHitReceived.Broadcast(DamageInfo.bShouldknockback, ImpactPoint);
 		}
 	}
 
@@ -108,24 +86,24 @@ float UDamageableComponent::IncreaseHealth(float Amount)
 	return Health;
 }
 
-float UDamageableComponent::DecreaseBlockArmor(float Amount)
+float UDamageableComponent::DecreasePoise(float Amount)
 {
 	if (bIsBlocking && Amount > 0.0f)
 	{
-		BlockArmor = FMath::Clamp(BlockArmor - Amount, 0.0f, MaxBlockArmor);
+		Poise = FMath::Clamp(Poise - Amount, 0.0f, MaxPoise);
 
-		return BlockArmor;
+		return Poise;
 	}
-	return 0.0f;
+	return Poise;
 }
 
-float UDamageableComponent::IncreaseBlockArmor(float Amount)
+float UDamageableComponent::IncreasePoise(float Amount)
 {
 	if (bIsBlocking && Amount > 0.0f)
 	{
-		BlockArmor = FMath::Clamp(BlockArmor + Amount, 0.0f, MaxBlockArmor);
+		Poise = FMath::Clamp(Poise + Amount, 0.0f, MaxPoise);
 
-		return BlockArmor;
+		return Poise;
 	}
-	return 0.0f;
+	return Poise;
 }

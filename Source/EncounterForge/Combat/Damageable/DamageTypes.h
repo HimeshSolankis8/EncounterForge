@@ -14,16 +14,3 @@ enum class EDamageType : uint8
 
     EDT_MAX UMETA(Hidden)
 };
-
-
-UENUM(BlueprintType)
-enum class EDamageResponses : uint8
-{
-    EDR_None          UMETA(DisplayName = "None"),
-    EDR_HitReact      UMETA(DisplayName = "HitReact"),
-    EDR_Stagger       UMETA(DisplayName = "Stagger"),
-    EDR_Knockback     UMETA(DisplayName = "Knockback"),
-    EDR_Stunned       UMETA(DisplayName = "Stunned"),
-
-    EDR_MAX UMETA(Hidden)
-};

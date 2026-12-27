@@ -21,7 +21,6 @@
 #include "Kismet/KismetMathLibrary.h"
 
 // Data
-
 #include "EncounterForge/Combat/Damageable/DamageInfo.h"
 
 
@@ -129,9 +128,8 @@ void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 
     FDamageInfo thisDamageInfo;
     thisDamageInfo.DamageAmount = 20.f;
-    thisDamageInfo.DamageCauser = this;
     thisDamageInfo.DamageType = EDamageType::EDT_Melee;
-    thisDamageInfo.DamageResponse = EDamageResponses::EDR_HitReact;
+    thisDamageInfo.bShouldknockback = false;
     thisDamageInfo.bCanBeBlocked = true;
     thisDamageInfo.bCanBeParried = true;
 
@@ -143,19 +141,17 @@ void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 
         if (GetCharacterMovement()->IsFalling())
         {
-            ActionComponent->HandleJumpAttack(PlayerDefination->AirSlashMontage);
+            ActionComponent->HandleJumpAttack();
             return;
         }
 
-        ActionComponent->HandlePrimaryAttackStart(PlayerDefination->PrimaryComboMontage);
+        ActionComponent->HandlePrimaryAttackStart();
         return;
     }
-
     else if (GetCurrentActionState() == EPlayerActionStates::EPAS_Attack)
     {
         ActionComponent->HandlePrimaryAttackCombo();
     }
-
     return;
 }
 
@@ -173,17 +169,12 @@ void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
 
     CurActionState = EPlayerActionStates::EPAS_Healing;
 
-    ActionComponent->HandleHealing(PlayerDefination->HealingMontage);
+    ActionComponent->HandleHealing();
 
 }
 
 void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)
 {
-    if (GEngine)
-    {
-       GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Hello World!"));
-    }
-    
     if (!BlockComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
     
     GetDamageable()->SetBlocking(true);
@@ -208,9 +199,9 @@ void AEncounterPlayerBase::HandleOnBlockEnd()
     GetDamageable()->SetBlocking(false);
 }
 
-void AEncounterPlayerBase::HandleOnHitReceived(FVector ImpactPoint)
+void AEncounterPlayerBase::HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint)
 {
-    Super::HandleOnHitReceived(ImpactPoint);
+    Super::HandleOnHitReceived(bShouldKnockback, ImpactPoint);
 
     if (!HitReactMontage || !ActionComponent) return;
 

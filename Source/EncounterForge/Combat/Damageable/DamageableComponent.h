@@ -9,10 +9,10 @@
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealthChanged, float, Percentage);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHitReceived, FVector, ImpactPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHitReceived, bool, bShouldKnockback, FVector, ImpactPoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBlocking, bool, bCanBeParried, AActor*, DamageCauser);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnDead);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBlockCracked);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPoiseCracked);
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -34,7 +34,7 @@ public:
 	FOnBlocking OnBlocking;
 
 	UPROPERTY(BlueprintAssignable, Category = "Damageable")
-	FOnBlockCracked OnBlockCracked;
+	FOnPoiseCracked OnPoiseCracked;
 
 	UPROPERTY(BlueprintAssignable, Category = "Damageable")
 	FOnDead OnDead;
@@ -43,13 +43,6 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
-		
-	
 
 private:
 
@@ -60,7 +53,7 @@ private:
 	bool bIsDead = false;
 
 	UPROPERTY()
-	float BlockArmor = 100.f;
+	float Poise = 100.f;
 
 	UPROPERTY()
 	bool bIsBlocking = false;
@@ -80,7 +73,7 @@ public:
 	float MaxHealth = 100.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes")
-	float MaxBlockArmor = 100.0f;
+	float MaxPoise = 100.0f;
 
 	
 
@@ -88,7 +81,7 @@ public:
 	FORCEINLINE float GetHealth() const { return Health/MaxHealth; }
 
 	UFUNCTION(BlueprintPure)
-	FORCEINLINE float GetBlockArmor() const { return BlockArmor / MaxBlockArmor; }
+	FORCEINLINE float GetPoise() const { return Poise / MaxPoise; }
 
 	UFUNCTION(BlueprintPure)
 	FORCEINLINE bool IsDead() const { return bIsDead; }
@@ -105,7 +98,7 @@ public:
 	
 
 	UFUNCTION(BlueprintCallable)
-	bool TakeDamage(const struct FDamageInfo& DamageInfo);
+	bool TakeDamage(AActor* DamageCauser, const struct FDamageInfo& DamageInfo, FVector ImpactPoint);
 
 	UFUNCTION(BlueprintCallable)
 	float DecreaseHealth(float Amount);
@@ -114,10 +107,10 @@ public:
 	float IncreaseHealth(float Amount);
 
 	UFUNCTION(BlueprintCallable)
-	float DecreaseBlockArmor(float Amount);
+	float DecreasePoise(float Amount);
 
 	UFUNCTION(BlueprintCallable)
-	float IncreaseBlockArmor(float Amount);
+	float IncreasePoise(float Amount);
 
 
 

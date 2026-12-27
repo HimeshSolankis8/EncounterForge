@@ -27,47 +27,15 @@ public:
 
 	AEncounterPlayerBase();
 
-protected:
+protected: // Parent Override
 	
-	virtual void HandleOnHitReceived(FVector ImpactPoint) override;
-	virtual void HandleOnDead() override;
-
-
-protected:
 	virtual void BeginPlay() override;
-
-public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-
-private: // Varaibles & Functions
-
-	UPROPERTY()
-	EPlayerActionStates CurActionState = EPlayerActionStates::EPAS_Unoccupied;
-
-public: // Varaibles & Functions
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aurora Animation")
-	TObjectPtr<UAnimMontage> HitReactMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aurora Animation")
-	TObjectPtr<UAnimMontage> DeathMontage{};
-
-	UPROPERTY(EditAnywhere, Category = "Defination")
-	UPlayerDefination* PlayerDefination;
-
-	UFUNCTION(BlueprintPure, Category = "Status")
-	FORCEINLINE EPlayerActionStates GetCurrentActionState() const { return CurActionState; }
-
-	UFUNCTION()
-	void OnActionStateChanged(EPlayerActionStates NewState);
-
-
-public: // Components
-
-	/*
-	 * Engine Compos
-	 */
+	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint) override;
+	virtual void HandleOnDead() override;
+	
+protected: // Components
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class UCameraComponent> FollowCamera;
@@ -75,11 +43,6 @@ public: // Components
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class USpringArmComponent> CameraBoom;
 	
-	
-	/*
-	 * Encounter Compos
-	 */
-
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	UPlayerActionComponent* ActionComponent;
 	
@@ -92,7 +55,27 @@ public: // Components
 	UFUNCTION()
 	void HandleOnBlockEnd();
 
+private: // Player Actions
 
+	UPROPERTY()
+	EPlayerActionStates CurActionState = EPlayerActionStates::EPAS_Unoccupied;
+
+public: // Player Actions
+	
+	UFUNCTION(BlueprintCallable, Category = "PlayerAction")
+	void OnActionStateChanged(EPlayerActionStates NewState);
+	
+	UFUNCTION(BlueprintPure, Category = "PlayerAction")
+	FORCEINLINE EPlayerActionStates GetCurrentActionState() const { return CurActionState; }
+	
+	
+public: // Player Animations
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "A Player Animations")
+	TObjectPtr<UAnimMontage> HitReactMontage{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "A Player Animations")
+	TObjectPtr<UAnimMontage> DeathMontage{};
 
 protected: // Inputs & Handles	
 

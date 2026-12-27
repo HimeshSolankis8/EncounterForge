@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "EncounterForge/Player/Data/DodgeData.h"
 #include "EncounterForge/Player/Data/PlayerDataTypes.h"
 #include "PlayerActionComponent.generated.h"
 
@@ -31,49 +30,60 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnComboWindow OnComboWindow;
+	
+	UFUNCTION()
+	void OnComboWindowPressed();
 
 
 protected:
 	virtual void BeginPlay() override;
 
 
-public: // Delegates
+private: // References
 
-	UFUNCTION()   // required for AddDynamic
-	void OnNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
+	TObjectPtr<class AEncounterPlayerBase> OwningPlayer;
+	
+	TObjectPtr<class UAnimInstance> PlayerAnimInstance;
+	
+	TObjectPtr<class UCombatComponent> CombatComponent;
 
-	UFUNCTION()
-	void OnNotifyEnd(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
-
-public: // Helper
-
-	UFUNCTION()
-	class AEncounterPlayerBase* GetPlayer();
-
-	UFUNCTION()
-	class UAnimInstance* GetPlayerAnimInstance();
 	
 public: // Animations
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> PrimaryComboMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> AirSlashMontage{};
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> HealingMontage{};
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TArray<UAnimMontage*> PrimaryComboMontages;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> AirSwingMontage{};
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> ChargedSwingMontage{};
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TMap<FName, UAnimMontage*> AbilityMontages;
+	
+	// Montage Delegates
+
+	UFUNCTION()
+	void OnNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
+
+	UFUNCTION()
+	void OnNotifyEnd(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
+	
 
 public: // Inputing Handling Functions
 
 	UFUNCTION()
-	void HandleHealing(UAnimMontage* Montage);
+	void HandleHealing();
 
 	UFUNCTION()
-	void HandlePrimaryAttackStart(UAnimMontage* Montage);
+	void HandlePrimaryAttackStart();
 
 	UFUNCTION()
-	void HandleJumpAttack(UAnimMontage* Montage);
+	void HandleJumpAttack();
 
 	UFUNCTION()
 	void HandlePrimaryAttackCombo();
@@ -82,30 +92,16 @@ public: // Inputing Handling Functions
 	void HandlePrimaryAttackEnd();
 
 
-public: // Attacks
-
+	
+private: // Attacks & Abilities
 	
 	bool bSaveCombo = false;
-
-
-	UFUNCTION()
-	void OnAttackEnd();
-
-	UFUNCTION()
-	void OnComboWindowPressed();
-
-	UFUNCTION()
-	void OnComboWindowOpen();
-
-	UFUNCTION()
-	void OnComboWindowClose();
-
-private:
 	
-	/*
-	UPROPERTY()
-	EBlockingState CurrentBlockingState = EBlockingState::EBS_NotBlocking;
-	*/
-
+	void OnAttackEnd() const;
+	
+	void OnComboWindowOpen();
+	
+	void OnComboWindowClose();
+	
 	
 };

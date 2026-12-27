@@ -12,10 +12,6 @@ struct FDamageInfo
     GENERATED_BODY()
 
 
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite)
-    TObjectPtr<AActor> DamageCauser = nullptr;
-
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     float DamageAmount = 0.0f;
 
@@ -23,7 +19,7 @@ struct FDamageInfo
     EDamageType DamageType = EDamageType::EDT_None;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
-    EDamageResponses DamageResponse = EDamageResponses::EDR_None;
+    bool bShouldknockback = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bShouldForceInterrupt = false;
@@ -33,8 +29,5 @@ struct FDamageInfo
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     bool bCanBeParried = false;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FVector ImpactPoint = FVector::ZeroVector;
     
 };

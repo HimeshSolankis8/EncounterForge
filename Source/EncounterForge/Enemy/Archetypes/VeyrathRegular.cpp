@@ -68,9 +68,7 @@ void AVeyrathRegular::KickAttack()
 	UAnimMontage* Kick = EnemyDefination->AttackMontages.FindRef(TEXT("Kick"));
 	FDamageInfo thisDamageInfo;
 	thisDamageInfo.DamageAmount = 20.f;
-	thisDamageInfo.DamageCauser = this;
 	thisDamageInfo.DamageType = EDamageType::EDT_Melee;
-	thisDamageInfo.DamageResponse = EDamageResponses::EDR_HitReact;
 	thisDamageInfo.bCanBeBlocked = true;
 	thisDamageInfo.bCanBeParried = true;
 

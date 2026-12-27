@@ -25,7 +25,7 @@ class ENCOUNTERFORGE_API IDamageable
 public:
 
 	UFUNCTION()
-	virtual bool TakeDamage(const FDamageInfo& DamageInfo) = 0;
+	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) = 0;
 
 
 	UFUNCTION()
