@@ -21,6 +21,11 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
 	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
+	PushCharacterTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("PushCharacterTimeline"));
+	
+	
+	
+	
 }
 
 void AEncounterCharacterBase::BeginPlay()
@@ -36,7 +41,20 @@ void AEncounterCharacterBase::BeginPlay()
 		DamageableComponent->OnDead.AddDynamic(this, &AEncounterCharacterBase::HandleOnDead);
 	}
 
-	
+	if (Curve)
+	{
+		// Update Pin
+		FOnTimelineFloat Update;
+		Update.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(AEncounterCharacterBase, HandlePushChrUpdate));
+		PushCharacterTimeline->AddInterpFloat(Curve, Update);
+		
+		// Finished Pin
+		FOnTimelineEvent Finished;
+		Finished.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(AEncounterCharacterBase, HandlePushChrFinished));
+		PushCharacterTimeline->SetTimelineFinishedFunc(Finished);
+		
+		PushCharacterTimeline->SetTimelineLengthMode(TL_LastKeyFrame);
+	}
 }
 
 
@@ -107,6 +125,38 @@ void AEncounterCharacterBase::OnDeathEnd_Implementation()
 	return;
 }
 
+// =============================================================================================================
+// -----------------Push Character-----------------
+// =============================================================================================================
+
+void AEncounterCharacterBase::PushCharacter(FVector Start, FVector End, float Time)
+{
+	PushStartLocation = Start;
+	PushEndLocation = End;
+	
+	ApplyPlayRate(Time);
+	
+	PushCharacterTimeline->PlayFromStart();
+}
+
+void AEncounterCharacterBase::ApplyPlayRate(float Time)
+{
+	const float CurveLength = PushCharacterTimeline->GetTimelineLength();
+	const float SafeDuration = FMath::Max(Time, 0.01f);  
+	
+	PushCharacterTimeline->SetPlayRate(CurveLength / SafeDuration);
+}
+
+void AEncounterCharacterBase::HandlePushChrUpdate(float Alpha)
+{
+	const FVector NewLocation = FMath::Lerp(PushStartLocation, PushEndLocation, Alpha);
+	SetActorLocation(NewLocation);
+}
+
+void AEncounterCharacterBase::HandlePushChrFinished()
+{
+	OnPushCharacterFinished.Broadcast();
+}
 
 // =============================================================================================================
 // -----------------Component Delegate Events-----------------

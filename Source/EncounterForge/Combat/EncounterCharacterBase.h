@@ -6,7 +6,12 @@
 #include "GameFramework/Character.h"
 #include "EncounterForge/Combat/Combat.h"
 #include "EncounterForge/Combat/Damageable/Damageable.h"
+#include "Components/TimelineComponent.h"
 #include "EncounterCharacterBase.generated.h"
+
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushCharacterFinished);
+
 
 UCLASS()
 class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICombat, public IDamageable
@@ -20,8 +25,7 @@ public:
 protected:
 	
 	virtual void BeginPlay() override;
-
-protected:
+	
 	/**
 	* COMPONENTS
 	*/
@@ -33,6 +37,25 @@ protected:
 	class UCombatComponent* CombatComponent;
 
 
+private: // Character Push
+
+	UPROPERTY(VisibleAnywhere, Category = "Character Push")
+	TObjectPtr<UTimelineComponent> PushCharacterTimeline;
+	
+	UPROPERTY(EditAnywhere, Category = "Character Push")
+	TObjectPtr<UCurveFloat> Curve;
+	
+	void ApplyPlayRate(float Time);
+	
+	UFUNCTION()
+	void HandlePushChrUpdate(float Alpha);
+	
+	UFUNCTION()
+	void HandlePushChrFinished();
+	
+	FVector PushStartLocation;
+	FVector PushEndLocation;
+	
 public:
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
@@ -44,8 +67,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Components")
 	FORCEINLINE UCombatComponent* GetCombat() const { return CombatComponent; }
 	
+	UFUNCTION(BlueprintCallable)
+	void PushCharacter(FVector Start, FVector End, float Time);
 	
-protected:
+	UPROPERTY(BlueprintAssignable)
+	FOnPushCharacterFinished OnPushCharacterFinished;
+    	
+	
+	
+protected: // Delegate Functions
+	
 	UFUNCTION()
 	virtual void HandleOnHealthChanged(float Percentage);
 
@@ -54,6 +85,7 @@ protected:
 
 	UFUNCTION()
 	virtual void HandleOnDead();
+
 
 
 public: // Interface Implementations

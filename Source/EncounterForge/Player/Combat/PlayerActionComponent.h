@@ -7,6 +7,8 @@
 #include "EncounterForge/Player/Data/PlayerDataTypes.h"
 #include "PlayerActionComponent.generated.h"
 
+
+
 class UAnimMontage;
 
 
@@ -90,6 +92,9 @@ public: // Inputing Handling Functions
 
 	UFUNCTION()
 	void HandlePrimaryAttackEnd();
+	
+	UFUNCTION()
+	bool AbilityInput(EPlayerAbilities PlayAbilty);
 
 
 	
@@ -102,6 +107,14 @@ private: // Attacks & Abilities
 	void OnComboWindowOpen();
 	
 	void OnComboWindowClose();
+	
+	void ExecuteDash();
+	void ExecuteGVortex();
+	void ExecuteTwinsoul();
+	
+	void DoHealing();
+	
+	EPlayerAbilities CurrentAbility = EPlayerAbilities::EPA_None;
 	
 	
 };

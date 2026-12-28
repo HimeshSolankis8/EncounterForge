@@ -94,6 +94,41 @@ void UPlayerActionComponent::HandlePrimaryAttackEnd()
 	OnAttackEnd();
 }
 
+bool UPlayerActionComponent::AbilityInput(EPlayerAbilities PlayAbilty)
+{
+	if (!OwningPlayer || !PlayerAnimInstance || CurrentAbility == EPlayerAbilities::EPA_None || PlayAbilty == EPlayerAbilities::EPA_None)
+	{
+		OnAttackEnd();
+		return false;
+	}
+	
+	FName AbilityName = TEXT("None");
+	
+	switch (PlayAbilty)
+	{
+	case EPlayerAbilities::EPA_Dash:
+		AbilityName = TEXT("Dash");
+		CurrentAbility = EPlayerAbilities::EPA_Dash;
+		break;
+		
+	case EPlayerAbilities::EPA_TwinSoul:
+		AbilityName = TEXT("TwinSoul");
+		CurrentAbility = EPlayerAbilities::EPA_TwinSoul;
+		break;
+		
+	case EPlayerAbilities::EPA_GVortex:
+		AbilityName = TEXT("GVortex");
+		CurrentAbility = EPlayerAbilities::EPA_GVortex;
+		break;
+	}
+	
+	if (UAnimMontage* AbilityMontage = AbilityMontages.FindRef(AbilityName))
+	{
+		OwningPlayer->PlayAnimMontage(AbilityMontage);
+	}
+	return false;
+}
+
 void UPlayerActionComponent::OnAttackEnd() const
 {
 	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
@@ -124,6 +159,33 @@ void UPlayerActionComponent::OnComboWindowClose()
 	}
 }
 
+// =============================================================================================================
+// ----------------- Executors -----------------
+// =============================================================================================================
+
+void UPlayerActionComponent::DoHealing()
+{
+	if (!OwningPlayer || !OwningPlayer->GetDamageable()) return;
+
+	OwningPlayer->GetDamageable()->IncreaseHealth(10.f);
+	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
+}
+
+void UPlayerActionComponent::ExecuteDash()
+{
+	
+}
+
+void UPlayerActionComponent::ExecuteTwinsoul()
+{
+	
+}
+
+void UPlayerActionComponent::ExecuteGVortex()
+{
+	
+}
+
 
 // =============================================================================================================
 // ----------------- Delegates -----------------
@@ -133,17 +195,33 @@ void UPlayerActionComponent::OnNotifyBegin(FName NotifyName, const FBranchingPoi
 {
 	if (NotifyName == TEXT("Heal"))
 	{
-		if (!OwningPlayer || !OwningPlayer->GetDamageable()) return;
-
-		OwningPlayer->GetDamageable()->IncreaseHealth(10.f);
-		OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
-
+		DoHealing();
 	}
 	else if (NotifyName == TEXT("SaveAttack"))
 	{
 		OnComboWindowOpen();
 	}
-
+	else if (NotifyName == TEXT("ExecuteAbility"))
+	{
+		if (CurrentAbility == EPlayerAbilities::EPA_None)
+		{
+			OnAttackEnd();
+			return;
+		}
+	
+		switch (CurrentAbility)
+		{
+		case EPlayerAbilities::EPA_Dash:
+			ExecuteDash();
+			return;
+		case EPlayerAbilities::EPA_TwinSoul:
+			ExecuteTwinsoul();
+			return;
+		case EPlayerAbilities::EPA_GVortex:
+			ExecuteGVortex();
+			return;
+		}
+	}
 }
 
 void UPlayerActionComponent::OnNotifyEnd(FName NotifyName, const FBranchingPointNotifyPayload& Payload)

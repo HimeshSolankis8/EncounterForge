@@ -102,6 +102,15 @@ protected: // Inputs & Handles
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> BlockParryAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> AbilityInputDASH;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> AbilityInputTWINSOUL;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> AbilityInputGVORTEX;
 
 	void MoveForward(const FInputActionValue& Value);
 	void MoveRight(const FInputActionValue& Value);
@@ -112,6 +121,9 @@ protected: // Inputs & Handles
 	void Healing(const FInputActionValue& Value);
 	void BlockStart(const FInputActionValue& Value);
 	void BlockEnd(const FInputActionValue& Value);
+	void DASH(const FInputActionValue& Value);
+	void TWINSOUL(const FInputActionValue& Value);
+	void GVORTEX(const FInputActionValue& Value);
 
 
 };

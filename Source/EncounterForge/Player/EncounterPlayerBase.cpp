@@ -85,6 +85,9 @@ void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInpu
         Input->BindAction(BlockParryAction, ETriggerEvent::Started, this, &AEncounterPlayerBase::BlockStart);
         Input->BindAction(BlockParryAction, ETriggerEvent::Canceled, this, &AEncounterPlayerBase::BlockEnd);
         Input->BindAction(BlockParryAction, ETriggerEvent::Completed, this, &AEncounterPlayerBase::BlockEnd);
+        Input->BindAction(AbilityInputDASH, ETriggerEvent::Started, this, &AEncounterPlayerBase::DASH);
+        Input->BindAction(AbilityInputGVORTEX, ETriggerEvent::Started, this, &AEncounterPlayerBase::GVORTEX);
+        Input->BindAction(AbilityInputTWINSOUL, ETriggerEvent::Started, this, &AEncounterPlayerBase::TWINSOUL);
     }
 
 
@@ -187,6 +190,30 @@ void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
     BlockComponent->HandleBlockEnd();
 }
 
+void AEncounterPlayerBase::DASH(const FInputActionValue& Value)
+{
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
+    
+    CurActionState = EPlayerActionStates::EPAS_Ability;
+    ActionComponent->AbilityInput(EPlayerAbilities::EPA_Dash);
+    
+}
+
+void AEncounterPlayerBase::TWINSOUL(const FInputActionValue& Value)
+{
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
+    
+    CurActionState = EPlayerActionStates::EPAS_Ability;
+    ActionComponent->AbilityInput(EPlayerAbilities::EPA_TwinSoul);
+}
+
+void AEncounterPlayerBase::GVORTEX(const FInputActionValue& Value)
+{
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
+    
+    CurActionState = EPlayerActionStates::EPAS_Ability;
+    ActionComponent->AbilityInput(EPlayerAbilities::EPA_GVortex);
+}
 
 
 // =============================================================================================================
