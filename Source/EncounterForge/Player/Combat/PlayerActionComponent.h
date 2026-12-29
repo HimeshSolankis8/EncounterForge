@@ -114,6 +114,10 @@ private: // Attacks & Abilities
 	
 	void DoHealing();
 	
+	
+	UFUNCTION()
+	void OnDashDone();
+	
 	EPlayerAbilities CurrentAbility = EPlayerAbilities::EPA_None;
 	
 	

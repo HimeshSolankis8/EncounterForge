@@ -5,13 +5,13 @@
 
 // Sets default values for this component's properties
 UDamageableComponent::UDamageableComponent()
-{
-
-}
+{}
 
 void UDamageableComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	Health = MaxHealth;
+	
 }
 
 //======================================================================================================================================================

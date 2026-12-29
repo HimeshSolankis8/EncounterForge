@@ -2,11 +2,19 @@
 
 
 #include "CombatComponent.h"
+
+#include "NiagaraFunctionLibrary.h"
 #include "TimerManager.h"
+#include "AOE/AOE_Defination.h"
+#include "AOE/Types/OvertimeAOE.h"
+#include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "EncounterForge/Combat/Combat.h"
 #include "EncounterForge/Combat/Damageable/Damageable.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Kismet/KismetMathLibrary.h"
 
 
 // =============================================================================================================
@@ -16,6 +24,17 @@
 // Sets default values for this component's properties
 UCombatComponent::UCombatComponent()
 {
+}
+
+void UCombatComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	if (GetOwner())
+	{
+		OwningCharacter = Cast<AEncounterCharacterBase>(GetOwner());
+	}
+	
 }
 
 // =============================================================================================================
@@ -226,10 +245,28 @@ void UCombatComponent::OnHitTraceSuccess_Implementation(const TArray<FHitResult>
 		
 		if (IDamageable* D = Cast<IDamageable>(Hit.GetActor())) 
 		{
+			ExecuteHitImpact(Hit.ImpactPoint);
 			bool bTakeDamage = D->TakeDamage(GetOwner(),ThisAttackDamageInfo, Hit.ImpactPoint);
 		}
 	}
 }
+
+void UCombatComponent::ExecuteHitImpact(FVector ImpactPoint)
+{
+	if (HitImpactParticle)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), HitImpactParticle, ImpactPoint);
+	}
+	else if (HitImpactNiagara)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), HitImpactNiagara, ImpactPoint);
+	}
+	if (HitImpactNiagara)
+	{
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), HitImpactSound, ImpactPoint);
+	}
+}
+
 
 // =============================================================================================================
 // -----------------Helper Functions-----------------
@@ -331,4 +368,112 @@ FVector UCombatComponent::GetGroundLocation(TArray<AActor*> IgnoredActors)
 	return HitResults.ImpactPoint;
 
 
+}
+
+FVector UCombatComponent::GetPushToLocation(float Distance)
+{
+	if (!OwningCharacter) return FVector::ZeroVector;
+	
+	FVector Location = OwningCharacter->GetActorLocation();
+	if (Distance <= 0.f) return Location;
+	
+	const FVector Direction = OwningCharacter->GetLastMovementInputVector();
+	
+	if (Direction == FVector(0.f, 0.f, 0.f))
+	{
+		Location = Location + (OwningCharacter->GetActorForwardVector() * Distance);
+	}
+	return Location + (Direction * Distance);
+}
+
+FVector UCombatComponent::GetFurthestValidLocationAlongRoute(FVector Start, FVector End)
+{
+	if (!OwningCharacter) return Start;
+	
+	const FVector Direction = UKismetMathLibrary::GetDirectionUnitVector(Start, End);
+	
+	const float CapsuleDiameter = OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleRadius() * 2;
+	
+	int32 CapsuleCount = FVector::Dist(Start, End) / CapsuleDiameter;
+	
+	
+	for (int i = 0; i < CapsuleCount; i++)
+	{
+		FVector CurCapsuleLocation = ((CapsuleCount - i) * Direction * CapsuleDiameter) + Start;
+
+		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypeQuery;
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic));
+		
+		TArray<AActor*> ActorsToIgnore;
+		TArray<FHitResult> OutHits;
+		
+		UKismetSystemLibrary::CapsuleTraceMultiForObjects(
+			GetWorld(),
+			CurCapsuleLocation,
+			CurCapsuleLocation,
+			OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleRadius(),
+			OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight(),
+			ObjectTypeQuery,
+			false,
+			ActorsToIgnore,
+			EDrawDebugTrace::None,
+			OutHits,
+			true
+			);
+		
+		if (IsValidPushLocation(CurCapsuleLocation, OutHits))
+		{
+			return CurCapsuleLocation;
+		}
+	}
+	return Start;
+}
+
+bool UCombatComponent::IsValidPushLocation(FVector Location, TArray<FHitResult> Hits)
+{
+	TArray<AActor*> ActorsToIgnore;
+	FHitResult OutHit;
+	
+	bool bHit = UKismetSystemLibrary::LineTraceSingle(
+		GetWorld(),
+		Location,
+		FVector(Location.X, Location.Y, Location.Z - 500),
+		TraceTypeQuery1,
+		false,
+		ActorsToIgnore,
+		EDrawDebugTrace::None,
+		OutHit,
+		true
+		);
+	
+	if (!bHit) return false;
+	
+	if (Hits.IsEmpty()) return true;
+	
+	for (auto HitResult : Hits)
+	{
+		if (HitResult.GetComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UCombatComponent::RotateToTarget(FVector Target)
+{
+	if (!GetOwner()) return;
+	
+	const FRotator TargetRotation = UKismetMathLibrary::FindLookAtRotation(GetOwner()->GetActorLocation(), Target);
+	GetOwner()->SetActorRotation(TargetRotation);
+}
+
+ABaseAOE* UCombatComponent::InitAOE(bool bTrigger, UAOE_Defination* AOE)
+{
+	if (!AOE) return nullptr;
+	
+	return nullptr;
 }

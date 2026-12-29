@@ -4,6 +4,7 @@
 #include "EncounterForge/Player/Combat/PlayerActionComponent.h"
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "Animation/AnimInstance.h"
+#include "EncounterForge/Combat/CombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 
 
@@ -21,6 +22,7 @@ void UPlayerActionComponent::BeginPlay()
 		if (OwningPlayer)
 		{
 			PlayerAnimInstance = OwningPlayer->GetMesh()->GetAnimInstance();
+			CombatComponent = OwningPlayer->GetCombat();
 			
 			if (PlayerAnimInstance)
 			{
@@ -96,7 +98,7 @@ void UPlayerActionComponent::HandlePrimaryAttackEnd()
 
 bool UPlayerActionComponent::AbilityInput(EPlayerAbilities PlayAbilty)
 {
-	if (!OwningPlayer || !PlayerAnimInstance || CurrentAbility == EPlayerAbilities::EPA_None || PlayAbilty == EPlayerAbilities::EPA_None)
+	if (!OwningPlayer || !PlayerAnimInstance || CurrentAbility != EPlayerAbilities::EPA_None || PlayAbilty == EPlayerAbilities::EPA_None)
 	{
 		OnAttackEnd();
 		return false;
@@ -108,6 +110,7 @@ bool UPlayerActionComponent::AbilityInput(EPlayerAbilities PlayAbilty)
 	{
 	case EPlayerAbilities::EPA_Dash:
 		AbilityName = TEXT("Dash");
+		OwningPlayer->OnPushCharacterFinished.AddDynamic(this, &ThisClass::OnDashDone);
 		CurrentAbility = EPlayerAbilities::EPA_Dash;
 		break;
 		
@@ -125,14 +128,12 @@ bool UPlayerActionComponent::AbilityInput(EPlayerAbilities PlayAbilty)
 	if (UAnimMontage* AbilityMontage = AbilityMontages.FindRef(AbilityName))
 	{
 		OwningPlayer->PlayAnimMontage(AbilityMontage);
+		return true;
 	}
 	return false;
 }
 
-void UPlayerActionComponent::OnAttackEnd() const
-{
-	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
-}
+
 
 void UPlayerActionComponent::OnComboWindowPressed()
 {
@@ -163,6 +164,11 @@ void UPlayerActionComponent::OnComboWindowClose()
 // ----------------- Executors -----------------
 // =============================================================================================================
 
+void UPlayerActionComponent::OnAttackEnd() const
+{
+	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
+}
+
 void UPlayerActionComponent::DoHealing()
 {
 	if (!OwningPlayer || !OwningPlayer->GetDamageable()) return;
@@ -171,9 +177,36 @@ void UPlayerActionComponent::DoHealing()
 	OnActionStateChanged.Broadcast(EPlayerActionStates::EPAS_Unoccupied);
 }
 
+void UPlayerActionComponent::OnDashDone()
+{
+	CurrentAbility = EPlayerAbilities::EPA_None;
+	OwningPlayer->OnPushCharacterFinished.RemoveAll(this);
+	OnAttackEnd();
+}
+
 void UPlayerActionComponent::ExecuteDash()
 {
+	if (!CombatComponent) return;
 	
+	if (GEngine)
+ 	{
+ 		GEngine->AddOnScreenDebugMessage(
+ 			-1,
+ 			30.f,
+ 			FColor::Red,
+ 			FString(TEXT("Dash Is Working"))
+ 			);
+ 	}
+	
+	const FVector ValidPushLocation =
+		CombatComponent->GetFurthestValidLocationAlongRoute(
+			OwningPlayer->GetActorLocation(), 
+			CombatComponent->GetPushToLocation(600.f)
+			);
+	
+	CombatComponent->RotateToTarget(ValidPushLocation);
+	
+	OwningPlayer->PushCharacter(OwningPlayer->GetActorLocation(), ValidPushLocation, 0.4f);
 }
 
 void UPlayerActionComponent::ExecuteTwinsoul()
@@ -208,18 +241,16 @@ void UPlayerActionComponent::OnNotifyBegin(FName NotifyName, const FBranchingPoi
 			OnAttackEnd();
 			return;
 		}
-	
 		switch (CurrentAbility)
 		{
 		case EPlayerAbilities::EPA_Dash:
 			ExecuteDash();
-			return;
+			
 		case EPlayerAbilities::EPA_TwinSoul:
 			ExecuteTwinsoul();
-			return;
+			
 		case EPlayerAbilities::EPA_GVortex:
 			ExecuteGVortex();
-			return;
 		}
 	}
 }

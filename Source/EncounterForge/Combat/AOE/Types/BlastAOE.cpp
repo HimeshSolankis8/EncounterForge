@@ -6,8 +6,6 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
-#include "Particles/ParticleSystem.h"
-#include "NiagaraSystem.h"
 #include "NiagaraFunctionLibrary.h"
 
 

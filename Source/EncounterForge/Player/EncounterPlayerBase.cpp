@@ -193,7 +193,15 @@ void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
 void AEncounterPlayerBase::DASH(const FInputActionValue& Value)
 {
     if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    
+    if (GEngine)
+    {
+        GEngine->AddOnScreenDebugMessage(
+            -1,
+            30.f,
+            FColor::Red,
+            FString(TEXT("Input is Working"))
+            );
+    }
     CurActionState = EPlayerActionStates::EPAS_Ability;
     ActionComponent->AbilityInput(EPlayerAbilities::EPA_Dash);
     
@@ -202,7 +210,15 @@ void AEncounterPlayerBase::DASH(const FInputActionValue& Value)
 void AEncounterPlayerBase::TWINSOUL(const FInputActionValue& Value)
 {
     if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    
+    if (GEngine)
+    {
+        GEngine->AddOnScreenDebugMessage(
+            -1,
+            30.f,
+            FColor::Red,
+            FString(TEXT("Input is Working"))
+            );
+    }
     CurActionState = EPlayerActionStates::EPAS_Ability;
     ActionComponent->AbilityInput(EPlayerAbilities::EPA_TwinSoul);
 }
@@ -210,7 +226,15 @@ void AEncounterPlayerBase::TWINSOUL(const FInputActionValue& Value)
 void AEncounterPlayerBase::GVORTEX(const FInputActionValue& Value)
 {
     if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    
+    if (GEngine)
+    {
+        GEngine->AddOnScreenDebugMessage(
+            -1,
+            30.f,
+            FColor::Red,
+            FString(TEXT("Input is Working"))
+            );
+    }
     CurActionState = EPlayerActionStates::EPAS_Ability;
     ActionComponent->AbilityInput(EPlayerAbilities::EPA_GVortex);
 }

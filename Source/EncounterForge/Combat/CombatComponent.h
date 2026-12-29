@@ -3,24 +3,38 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "EncounterCharacterBase.h"
 #include "Components/ActorComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageInfo.h"
 #include "CombatComponent.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStaminaChanged, float, Percentage);
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FStartHitTraceTick);
 
-
+class UNiagaraSystem;
+class UParticleSystem;
+class USoundBase;
+class ABaseAOE;
+class UAOE_Defination;
 
 UCLASS()
 class ENCOUNTERFORGE_API UCombatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
-public:	
+public:
 	// Sets default values for this component's properties
 	UCombatComponent();
+	
+	virtual void BeginPlay() override;
+	
+private:
+	AEncounterCharacterBase* OwningCharacter;
+	
+	
+	
 
 public: // Stamina
 
@@ -59,13 +73,13 @@ public: // Stamina
 
 	// Function to modify stamina
 	UFUNCTION(BlueprintPure, Category = "Stamina")
-	FORCEINLINE float GetStamina() const { return Stamina/MaxStamina; }
+	FORCEINLINE float GetStamina() const { return Stamina / MaxStamina; }
 
 	UFUNCTION(BlueprintPure, Category = "Stamina")
 	FORCEINLINE bool HasEnoughStamina(float StaminaCost) const { return Stamina >= StaminaCost; }
 
 	UFUNCTION()
-	FORCEINLINE float StaminaRegenRate() { return StaminaRegeneratePerSecond/30.0f; }
+	FORCEINLINE float StaminaRegenRate() { return StaminaRegeneratePerSecond / 30.0f; }
 
 	UFUNCTION()
 	float IncreaseStamina(float Amount);
@@ -75,7 +89,6 @@ public: // Stamina
 
 	UFUNCTION(BlueprintCallable, Category = "Stamina")
 	bool UseStamina(float Amount);
-
 
 public: // Hit Traces
 
@@ -94,7 +107,7 @@ public: // Hit Traces
 
 	UFUNCTION()
 	void SecondaryHitTraceTick();
-	 
+
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Hit Trace")
 	void OnHitTraceSuccess(const TArray<FHitResult>& HitResults);
 
@@ -112,6 +125,16 @@ public: // Hit Traces
 	UPROPERTY(BlueprintCallable, BlueprintAssignable, Category = "Hit Trace")
 	FStartHitTraceTick StartHitTraceTick;
 
+	void ExecuteHitImpact(FVector ImpactPoint);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hit Trace")
+	TObjectPtr<UParticleSystem> HitImpactParticle;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hit Trace")
+	TObjectPtr<UNiagaraSystem> HitImpactNiagara;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hit Trace")
+	TObjectPtr<USoundBase> HitImpactSound;
 
 public: // Helper
 
@@ -124,7 +147,6 @@ public: // Helper
 
 	UFUNCTION()
 	void PerformHitTrace(FVector Start, FVector End);
-	
 
 	UFUNCTION(BlueprintCallable, Category = "Helper")
 	float GetHitDirection(const FVector& ImpactPoint) const;
@@ -135,8 +157,16 @@ public: // Helper
 	UFUNCTION(BlueprintCallable, Category = "Helper")
 	FVector GetGroundLocation(TArray<AActor*> IgnoredActors);
 
+public: // Combat Logics
+	
+	FVector GetPushToLocation(float Distance);
+	
+	FVector GetFurthestValidLocationAlongRoute(FVector Start, FVector End);
+	
+	bool IsValidPushLocation(FVector Location, TArray<FHitResult> Hits);
+	
+	void RotateToTarget(FVector Target);
 
-
-
-		
+	ABaseAOE* InitAOE(bool bTrigger, UAOE_Defination* AOE);
+	
 };

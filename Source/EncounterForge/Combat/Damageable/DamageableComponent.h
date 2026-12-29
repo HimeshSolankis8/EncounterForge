@@ -45,23 +45,17 @@ protected:
 
 
 private:
-
-	UPROPERTY()
+	
 	float Health = 100.0f;
 
-	UPROPERTY()
 	bool bIsDead = false;
-
-	UPROPERTY()
+	
 	float Poise = 100.f;
 
-	UPROPERTY()
 	bool bIsBlocking = false;
-
-	UPROPERTY()
+	
 	bool bShouldInterrupt = true;
 
-	UPROPERTY()
 	bool bIsInvincible = false;
 
 	
