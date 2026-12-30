@@ -24,17 +24,16 @@ enum class EBlockingState : uint8
 };
 
 /*********************************************/
-
+// Delegates
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBlocking, bool, bCanBeParried, AActor*, DamageCauser);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBlockingEnd);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPoiseCracked);
+
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ENCOUNTERFORGE_API UBlockComponent : public UActorComponent
 {
 	GENERATED_BODY()
-
-public:
-	// Sets default values for this component's properties
-	UBlockComponent();
 
 protected:
 	// Called when the game starts
@@ -46,25 +45,52 @@ protected:
 private:
 	
 	class AEncounterCharacterBase* Chr;
-	class UAnimInstance* AnimInstance;
+	UAnimInstance* AnimInstance;
 	
+	float Poise = 100.f;
+	
+
+	bool bIsBlocking = false;
 	
 public:
+	
+	bool CanBlockAttack(bool bIsAttackBlockable) const;
+	
+	void HandleBlockedAttack(bool bCanParry, AActor* DamageCauser, float DamageAmount);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attributes")
+	float MaxPoise = 100.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocking")
 	TObjectPtr<UAnimMontage> StartBlockMontage;
 	
+	UFUNCTION(BlueprintPure)
+	FORCEINLINE float GetPoise() const { return Poise / MaxPoise; }
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocking")
 	TObjectPtr<UAnimMontage> EndBlockMontage;
 	
+	UFUNCTION(BlueprintCallable)
+	FORCEINLINE void SetBlocking(bool bShouldBlocking) { bIsBlocking = bShouldBlocking; }
 	
+	UFUNCTION(BlueprintCallable)
+	float DecreasePoise(float Amount);
+
+	UFUNCTION(BlueprintCallable)
+	float IncreasePoise(float Amount);
 	
 public: // Blocking Logic
 	
 	EBlockingState CurrentBlockingState = EBlockingState::EBS_NotBlocking;
 	
 	UPROPERTY(BlueprintAssignable)
+	FOnBlocking OnBlocking;
+	
+	UPROPERTY(BlueprintAssignable)
 	FOnBlockingEnd BlockingEnd;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnPoiseCracked OnPoiseCracked;
 	
 	UFUNCTION()	
 	void HandleBlockStart();

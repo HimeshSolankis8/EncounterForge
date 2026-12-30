@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "EncounterForge/Combat/EncounterCharacterBase.h"
 #include "Data/PlayerDataTypes.h"
-#include "Data/PlayerDefination.h"
 #include "EncounterPlayerBase.generated.h"
 
 /**
@@ -14,7 +13,6 @@
 
 class UInputAction;
 class UAnimMontage;
-class UPlayerActionComponent;
 
 struct FInputActionValue;
 
@@ -30,10 +28,13 @@ public:
 protected: // Parent Override
 	
 	virtual void BeginPlay() override;
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;;
 	
 	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint) override;
 	virtual void HandleOnDead() override;
+	virtual void HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults) override;
+	
+	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) override;
 	
 protected: // Components
 	
@@ -43,15 +44,24 @@ protected: // Components
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class USpringArmComponent> CameraBoom;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<USceneComponent> CloneSpawnPT;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
-	UPlayerActionComponent* ActionComponent;
+	class UPComboComponent* ComboComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	class UPAbilitiesComponent* AbilityComponent;
+	
+	UFUNCTION()
+	void HandleAbilityEnd();
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	class UDodgeComponent* DodgeComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	class UBlockComponent* BlockComponent;
-
+	
 	UFUNCTION()
 	void HandleOnBlockEnd();
 
@@ -59,14 +69,19 @@ private: // Player Actions
 
 	UPROPERTY()
 	EPlayerActionStates CurActionState = EPlayerActionStates::EPAS_Unoccupied;
+	
+	
 
 public: // Player Actions
 	
 	UFUNCTION(BlueprintCallable, Category = "PlayerAction")
-	void OnActionStateChanged(EPlayerActionStates NewState);
+	void OnComboComplete();
 	
 	UFUNCTION(BlueprintPure, Category = "PlayerAction")
 	FORCEINLINE EPlayerActionStates GetCurrentActionState() const { return CurActionState; }
+	
+	UFUNCTION(BlueprintCallable, Category = "PlayerAction")
+	FORCEINLINE USceneComponent* GetCloneSpawnPT() const { return CloneSpawnPT; }
 	
 	
 public: // Player Animations
@@ -124,6 +139,4 @@ protected: // Inputs & Handles
 	void DASH(const FInputActionValue& Value);
 	void TWINSOUL(const FInputActionValue& Value);
 	void GVORTEX(const FInputActionValue& Value);
-
-
 };

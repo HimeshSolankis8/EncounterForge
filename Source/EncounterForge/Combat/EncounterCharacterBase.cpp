@@ -8,7 +8,11 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimInstance.h"
-
+#include "Defense/BlockComponent.h"
+#include "HitDetection/HitDetectionComponent.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Stamina/StaminaComponent.h"
 
 
 // =============================================================================================================
@@ -22,16 +26,13 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
 	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 	PushCharacterTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("PushCharacterTimeline"));
-	
-	
-	
-	
+	HitDetectionComponent = CreateDefaultSubobject<UHitDetectionComponent>(TEXT("HitDetectionComponent"));
+	StaminaComponent = CreateDefaultSubobject<UStaminaComponent>(TEXT("StaminaComponent"));
 }
 
 void AEncounterCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
-
 
 	if (DamageableComponent)
 	{
@@ -41,6 +42,11 @@ void AEncounterCharacterBase::BeginPlay()
 		DamageableComponent->OnDead.AddDynamic(this, &AEncounterCharacterBase::HandleOnDead);
 	}
 
+	if (HitDetectionComponent)
+	{
+		HitDetectionComponent->HitDetectionComplete.AddDynamic(this, &AEncounterCharacterBase::HandleOnHitDetectionCompleted);
+	}
+	
 	if (Curve)
 	{
 		// Update Pin
@@ -110,7 +116,6 @@ void AEncounterCharacterBase::SetShouldInvincible(bool bInShouldInvincible)
 	}
 }
 
-
 /**
 * Combat Interface
 */
@@ -122,11 +127,10 @@ ETeamType AEncounterCharacterBase::GetTeam_Implementation()
 
 void AEncounterCharacterBase::OnDeathEnd_Implementation()
 {
-	return;
 }
 
 // =============================================================================================================
-// -----------------Push Character-----------------
+// -----------------Push Character Logic-----------------
 // =============================================================================================================
 
 void AEncounterCharacterBase::PushCharacter(FVector Start, FVector End, float Time)
@@ -147,6 +151,26 @@ void AEncounterCharacterBase::ApplyPlayRate(float Time)
 	PushCharacterTimeline->SetPlayRate(CurveLength / SafeDuration);
 }
 
+void AEncounterCharacterBase::RotateToTarget(const FVector Target)
+{
+	const FRotator TargetRotation = UKismetMathLibrary::FindLookAtRotation(GetOwner()->GetActorLocation(), Target);
+	GetOwner()->SetActorRotation(TargetRotation);
+}
+
+FVector AEncounterCharacterBase::GetPushToLocation(float Distance)
+{
+	FVector Location = GetActorLocation();
+	if (Distance <= 0.f) return Location;
+	
+	const FVector Direction = GetLastMovementInputVector();
+	
+	if (Direction == FVector(0.f, 0.f, 0.f))
+	{
+		Location = Location + (GetActorForwardVector() * Distance);
+	}
+	return Location + (Direction * Distance);
+}
+
 void AEncounterCharacterBase::HandlePushChrUpdate(float Alpha)
 {
 	const FVector NewLocation = FMath::Lerp(PushStartLocation, PushEndLocation, Alpha);
@@ -156,6 +180,78 @@ void AEncounterCharacterBase::HandlePushChrUpdate(float Alpha)
 void AEncounterCharacterBase::HandlePushChrFinished()
 {
 	OnPushCharacterFinished.Broadcast();
+}
+
+FVector AEncounterCharacterBase::GetFurthestValidLocationAlongRoute(FVector Start, FVector End)
+{
+	const FVector Direction = UKismetMathLibrary::GetDirectionUnitVector(Start, End);
+	const float CapsuleDiameter = GetCapsuleComponent()->GetScaledCapsuleRadius() * 2;
+	int32 CapsuleCount = FVector::Dist(Start, End) / CapsuleDiameter;
+	
+	for (int i = 0; i < CapsuleCount; i++)
+	{
+		FVector CurCapsuleLocation = ((CapsuleCount - i) * Direction * CapsuleDiameter) + Start;
+
+		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypeQuery;
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
+		ObjectTypeQuery.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic));
+		
+		TArray<AActor*> ActorsToIgnore;
+		TArray<FHitResult> OutHits;
+		
+		UKismetSystemLibrary::CapsuleTraceMultiForObjects(
+			GetWorld(),
+			CurCapsuleLocation,
+			CurCapsuleLocation,
+			GetCapsuleComponent()->GetScaledCapsuleRadius(),
+			GetCapsuleComponent()->GetScaledCapsuleHalfHeight(),
+			ObjectTypeQuery,
+			false,
+			ActorsToIgnore,
+			EDrawDebugTrace::None,
+			OutHits,
+			true
+			);
+		
+		if (IsValidPushLocation(CurCapsuleLocation, OutHits))
+		{
+			return CurCapsuleLocation;
+		}
+	}
+	return Start;
+}
+
+bool AEncounterCharacterBase::IsValidPushLocation(const FVector& Location, TArray<FHitResult> Hits) const
+{
+	TArray<AActor*> ActorsToIgnore;
+	FHitResult OutHit;
+	
+	bool bHit = UKismetSystemLibrary::LineTraceSingle(
+		GetWorld(),
+		Location,
+		FVector(Location.X, Location.Y, Location.Z - 500),
+		TraceTypeQuery1,
+		false,
+		ActorsToIgnore,
+		EDrawDebugTrace::None,
+		OutHit,
+		true
+		);
+	
+	if (!bHit) return false;
+	
+	if (Hits.IsEmpty()) return true;
+	
+	for (auto HitResult : Hits)
+	{
+		if (HitResult.GetComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 // =============================================================================================================
@@ -192,4 +288,8 @@ void AEncounterCharacterBase::HandleOnDead()
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
 	GetMesh()->SetSimulatePhysics(true);
 	
+}
+
+void AEncounterCharacterBase::HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults)
+{
 }

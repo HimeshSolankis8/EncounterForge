@@ -5,19 +5,19 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "AOE_Defination.h"
-#include "BaseAOE.generated.h"
+#include "AOE.generated.h"
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAOESphereOverlapActors, TArray<AActor*>, OutActors);
 
 UCLASS()
-class ENCOUNTERFORGE_API ABaseAOE : public AActor
+class ENCOUNTERFORGE_API AAOE : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ABaseAOE();
+	AAOE();
 
 
 public:

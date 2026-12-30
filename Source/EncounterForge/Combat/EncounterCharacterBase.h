@@ -3,10 +3,16 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+
+// Components
+#include "Components/TimelineComponent.h"
+
+// Interfaces
 #include "EncounterForge/Combat/Combat.h"
 #include "EncounterForge/Combat/Damageable/Damageable.h"
-#include "Components/TimelineComponent.h"
+
+// Core
+#include "GameFramework/Character.h"
 #include "EncounterCharacterBase.generated.h"
 
 
@@ -19,26 +25,54 @@ class ENCOUNTERFORGE_API AEncounterCharacterBase : public ACharacter, public ICo
 	GENERATED_BODY()
 
 public:
-	
 	AEncounterCharacterBase();
 	 
 protected:
-	
 	virtual void BeginPlay() override;
 	
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	ETeamType MyTeam = ETeamType::ETT_A;
+	
 	/**
-	* COMPONENTS
+	* COMPONENTS & Their Delegate Function Callbacks
 	*/
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	class UDamageableComponent* DamageableComponent;
+	
+	UFUNCTION()
+	virtual void HandleOnHealthChanged(float Percentage);
+    
+	UFUNCTION()
+	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint);
+    
+	UFUNCTION()
+	virtual void HandleOnDead();
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	class UHitDetectionComponent* HitDetectionComponent;
+	
+	UFUNCTION()
+	virtual void HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults);
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	class UStaminaComponent* StaminaComponent;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	class UCombatComponent* CombatComponent;
-
-
-private: // Character Push
-
+	
+public:
+	UFUNCTION(BlueprintPure, Category = "Combat")
+	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
+	
+	UFUNCTION(BlueprintPure, Category = "Combat")
+	FORCEINLINE UCombatComponent* GetCombat() const { return CombatComponent; }
+	
+private: // Character Push Private
+	
+	FVector PushStartLocation;
+	FVector PushEndLocation;
+	
 	UPROPERTY(VisibleAnywhere, Category = "Character Push")
 	TObjectPtr<UTimelineComponent> PushCharacterTimeline;
 	
@@ -46,55 +80,36 @@ private: // Character Push
 	TObjectPtr<UCurveFloat> Curve;
 	
 	void ApplyPlayRate(float Time);
+	bool IsValidPushLocation(const FVector& Location, TArray<FHitResult> Hits) const;
 	
 	UFUNCTION()
 	void HandlePushChrUpdate(float Alpha);
 	
 	UFUNCTION()
 	void HandlePushChrFinished();
-	
-	FVector PushStartLocation;
-	FVector PushEndLocation;
-	
-public:
 
-	UPROPERTY(EditAnywhere, Category = "Combat")
-	ETeamType MyTeam = ETeamType::ETT_A;
-	
-	UFUNCTION(BlueprintPure, Category = "Components")
-	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
-	
-	UFUNCTION(BlueprintPure, Category = "Components")
-	FORCEINLINE UCombatComponent* GetCombat() const { return CombatComponent; }
+public: // Character Push Public
 	
 	UFUNCTION(BlueprintCallable)
 	void PushCharacter(FVector Start, FVector End, float Time);
 	
+	UFUNCTION(BlueprintCallable)
+	FVector GetPushToLocation(float Distance);
+	
+	UFUNCTION(BlueprintCallable)
+	FVector GetFurthestValidLocationAlongRoute(FVector Start, FVector End);
+	
+	UFUNCTION(BlueprintCallable)
+	void RotateToTarget(FVector Target);
+	
 	UPROPERTY(BlueprintAssignable)
 	FOnPushCharacterFinished OnPushCharacterFinished;
-    	
-	
-	
-protected: // Delegate Functions
-	
-	UFUNCTION()
-	virtual void HandleOnHealthChanged(float Percentage);
-
-	UFUNCTION()
-	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint);
-
-	UFUNCTION()
-	virtual void HandleOnDead();
-
-
 
 public: // Interface Implementations
 	
 	//========================================================
-	/**
-	* Damageable Interface 
-	*/
-
+	// Damageable Interface 
+	
 	// This function will be called when the character takes damage
 	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) override;
 
@@ -106,19 +121,14 @@ public: // Interface Implementations
 
 	// Sets whether the character should be interrupted when taking damage and whether it should be invincible
 	virtual void SetShouldInterrupt(bool bInShouldInterrupt) override;
-
 	virtual void SetShouldInvincible(bool bInShouldInvincible) override;
 
 
 
 	//========================================================
-	/**
-	* Combat Interface
-	*/
-
-
+	// Combat Interface
+	
 	virtual ETeamType GetTeam_Implementation() override;
-
 	virtual void OnDeathEnd_Implementation() override;
 
 

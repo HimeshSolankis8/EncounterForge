@@ -3,11 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EncounterForge/Combat/AOE/BaseAOE.h"
+#include "EncounterForge/Combat/AOE/AOE.h"
 #include "OvertimeAOE.generated.h"
 
 UCLASS()
-class ENCOUNTERFORGE_API AOvertimeAOE : public ABaseAOE
+class ENCOUNTERFORGE_API AOvertimeAOE : public AAOE
 {
 	GENERATED_BODY()
 

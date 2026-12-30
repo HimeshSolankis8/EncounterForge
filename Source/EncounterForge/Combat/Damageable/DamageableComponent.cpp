@@ -3,10 +3,6 @@
 
 #include "DamageableComponent.h"
 
-// Sets default values for this component's properties
-UDamageableComponent::UDamageableComponent()
-{}
-
 void UDamageableComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -16,31 +12,17 @@ void UDamageableComponent::BeginPlay()
 
 //======================================================================================================================================================
 
+bool UDamageableComponent::CanReceiveDamage() const
+{
+	if (bIsDead || bIsInvincible) return false;
+	
+	return true;
+}
+
 bool UDamageableComponent::TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint)
 {
-	// If the actor is dead or invincible, it cannot take damage
-	if (bIsDead || bIsInvincible) return false;
-
-	// if Receiver can Block this Coming Attack then do this all
-	if (bIsBlocking && DamageInfo.bCanBeBlocked)
-	{
-		OnBlocking.Broadcast(DamageInfo.bCanBeParried, DamageCauser);
-
-		DecreasePoise(DamageInfo.DamageAmount * 0.3f);
-
-		if (Poise <= 0.0f) 
-		{
-
-			bIsBlocking = false;
-
-			OnPoiseCracked.Broadcast();
-
-			return true;
+	if (!CanReceiveDamage()) return false;
 	
-		}
-		return false;
-	}
-
 	// Decrease health based on the damage amount
 	DecreaseHealth(DamageInfo.DamageAmount);
 
@@ -84,26 +66,4 @@ float UDamageableComponent::IncreaseHealth(float Amount)
 	OnHealthChanged.Broadcast(Health / MaxHealth);
 
 	return Health;
-}
-
-float UDamageableComponent::DecreasePoise(float Amount)
-{
-	if (bIsBlocking && Amount > 0.0f)
-	{
-		Poise = FMath::Clamp(Poise - Amount, 0.0f, MaxPoise);
-
-		return Poise;
-	}
-	return Poise;
-}
-
-float UDamageableComponent::IncreasePoise(float Amount)
-{
-	if (bIsBlocking && Amount > 0.0f)
-	{
-		Poise = FMath::Clamp(Poise + Amount, 0.0f, MaxPoise);
-
-		return Poise;
-	}
-	return Poise;
 }

@@ -13,14 +13,15 @@
 // New Components
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "EncounterForge/Combat/CombatComponent.h"
-#include "EncounterForge/Player/Combat/PlayerActionComponent.h"
-#include "EncounterForge/Combat/Components/BlockComponent.h"
-#include "EncounterForge/Combat/Components/DodgeComponent.h"
+#include "EncounterForge/Player/Combat/PComboComponent.h"
+#include "EncounterForge/Combat/Defense/BlockComponent.h"
+#include "EncounterForge/Combat/Dodge/DodgeComponent.h"
 
 // Libraries
 #include "Kismet/KismetMathLibrary.h"
 
 // Data
+#include "Combat/PAbilitiesComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageInfo.h"
 
 
@@ -33,18 +34,21 @@ AEncounterPlayerBase::AEncounterPlayerBase()
     MyTeam = ETeamType::ETT_B;
 
     // Components Creation
-    ActionComponent = CreateDefaultSubobject<UPlayerActionComponent>(TEXT("ActionComponent"));
+    CloneSpawnPT = CreateDefaultSubobject<USceneComponent>(TEXT("CloneSpawnPt"));
+    CloneSpawnPT->SetupAttachment(GetRootComponent());
+    CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+    CameraBoom->SetupAttachment(GetRootComponent());
+    FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
+    FollowCamera->SetupAttachment(CameraBoom);
+    
+    ComboComponent = CreateDefaultSubobject<UPComboComponent>(TEXT("ComboComponent"));
+    AbilityComponent = CreateDefaultSubobject<UPAbilitiesComponent>(TEXT("AbilityComponent"));
     DodgeComponent = CreateDefaultSubobject<UDodgeComponent>(TEXT("DodgeComponent"));
     BlockComponent = CreateDefaultSubobject<UBlockComponent>(TEXT("BlockComponent"));
 
-    // Components Setup
-    CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
-    CameraBoom->SetupAttachment(GetRootComponent());
+    // Camera Settings
     CameraBoom->TargetArmLength = 400.f;
     CameraBoom->SocketOffset = FVector(0.f, 50.f, 90.f);
-
-    FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
-    FollowCamera->SetupAttachment(CameraBoom);
 
 }
 
@@ -52,10 +56,14 @@ void AEncounterPlayerBase::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (ActionComponent)
+    if (ComboComponent)
     {
-        // Delegates
-        ActionComponent->OnActionStateChanged.AddDynamic(this, &AEncounterPlayerBase::OnActionStateChanged);
+        ComboComponent->ComboEnd.AddDynamic(this, &AEncounterPlayerBase::OnComboComplete);
+    }
+    
+    if (AbilityComponent)
+    {
+        AbilityComponent->AbilityEnd.AddDynamic(this, &AEncounterPlayerBase::HandleAbilityEnd);
     }
     
     if (BlockComponent)
@@ -69,7 +77,7 @@ void AEncounterPlayerBase::BeginPlay()
 // ----------------- Inputs & Handles -----------------
 // =============================================================================================================
 
-void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AEncounterPlayerBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) 
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 
@@ -127,33 +135,24 @@ void AEncounterPlayerBase::MouseLook(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::PrimaryAttackStart(const FInputActionValue& Value)
 {
-    if (!ActionComponent || !CombatComponent) return;
-
-    FDamageInfo thisDamageInfo;
-    thisDamageInfo.DamageAmount = 20.f;
-    thisDamageInfo.DamageType = EDamageType::EDT_Melee;
-    thisDamageInfo.bShouldknockback = false;
-    thisDamageInfo.bCanBeBlocked = true;
-    thisDamageInfo.bCanBeParried = true;
-
-    CombatComponent->InitializeAttackObject(thisDamageInfo);
-
+    if (!ComboComponent || !CombatComponent) return;
+    
     if (GetCurrentActionState() == EPlayerActionStates::EPAS_Unoccupied)
     {
         CurActionState = EPlayerActionStates::EPAS_Attack;
 
         if (GetCharacterMovement()->IsFalling())
         {
-            ActionComponent->HandleJumpAttack();
+            ComboComponent->HandleJumpAttack();
             return;
         }
 
-        ActionComponent->HandlePrimaryAttackStart();
+        ComboComponent->HandlePrimaryAttackStart();
         return;
     }
     else if (GetCurrentActionState() == EPlayerActionStates::EPAS_Attack)
     {
-        ActionComponent->HandlePrimaryAttackCombo();
+        ComboComponent->HandlePrimaryAttackCombo();
     }
     return;
 }
@@ -168,11 +167,11 @@ void AEncounterPlayerBase::Dodge(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::Healing(const FInputActionValue& Value)
 {
-    if (!ActionComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
+    if (!ComboComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
 
     CurActionState = EPlayerActionStates::EPAS_Healing;
 
-    ActionComponent->HandleHealing();
+    ComboComponent->HandleHealing();
 
 }
 
@@ -180,7 +179,7 @@ void AEncounterPlayerBase::BlockStart(const FInputActionValue& Value)
 {
     if (!BlockComponent || GetCurrentActionState() != EPlayerActionStates::EPAS_Unoccupied) return;
     
-    GetDamageable()->SetBlocking(true);
+    BlockComponent->SetBlocking(true);
     BlockComponent->HandleBlockStart();
 }
 
@@ -192,51 +191,27 @@ void AEncounterPlayerBase::BlockEnd(const FInputActionValue& Value)
 
 void AEncounterPlayerBase::DASH(const FInputActionValue& Value)
 {
-    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    if (GEngine)
-    {
-        GEngine->AddOnScreenDebugMessage(
-            -1,
-            30.f,
-            FColor::Red,
-            FString(TEXT("Input is Working"))
-            );
-    }
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ComboComponent) return;
+    
     CurActionState = EPlayerActionStates::EPAS_Ability;
-    ActionComponent->AbilityInput(EPlayerAbilities::EPA_Dash);
+    AbilityComponent->AbilityInput(EPlayerAbilities::EPA_Dash);
     
 }
 
 void AEncounterPlayerBase::TWINSOUL(const FInputActionValue& Value)
 {
-    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    if (GEngine)
-    {
-        GEngine->AddOnScreenDebugMessage(
-            -1,
-            30.f,
-            FColor::Red,
-            FString(TEXT("Input is Working"))
-            );
-    }
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ComboComponent) return;
+    
     CurActionState = EPlayerActionStates::EPAS_Ability;
-    ActionComponent->AbilityInput(EPlayerAbilities::EPA_TwinSoul);
+    AbilityComponent->AbilityInput(EPlayerAbilities::EPA_TwinSoul);
 }
 
 void AEncounterPlayerBase::GVORTEX(const FInputActionValue& Value)
 {
-    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ActionComponent) return;
-    if (GEngine)
-    {
-        GEngine->AddOnScreenDebugMessage(
-            -1,
-            30.f,
-            FColor::Red,
-            FString(TEXT("Input is Working"))
-            );
-    }
+    if (CurActionState != EPlayerActionStates::EPAS_Unoccupied || !ComboComponent) return;
+   
     CurActionState = EPlayerActionStates::EPAS_Ability;
-    ActionComponent->AbilityInput(EPlayerAbilities::EPA_GVortex);
+    AbilityComponent->AbilityInput(EPlayerAbilities::EPA_GVortex);
 }
 
 
@@ -244,17 +219,27 @@ void AEncounterPlayerBase::GVORTEX(const FInputActionValue& Value)
 // ----------------- Handles -----------------
 // =============================================================================================================
 
+void AEncounterPlayerBase::HandleAbilityEnd()
+{
+    CurActionState = EPlayerActionStates::EPAS_Unoccupied;
+}
+
 void AEncounterPlayerBase::HandleOnBlockEnd()
 {
     CurActionState = EPlayerActionStates::EPAS_Unoccupied;
-    GetDamageable()->SetBlocking(false);
+    BlockComponent->SetBlocking(false);
+}
+
+void AEncounterPlayerBase::OnComboComplete()
+{
+    CurActionState = EPlayerActionStates::EPAS_Unoccupied;
 }
 
 void AEncounterPlayerBase::HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint)
 {
     Super::HandleOnHitReceived(bShouldKnockback, ImpactPoint);
 
-    if (!HitReactMontage || !ActionComponent) return;
+    if (!HitReactMontage || !ComboComponent) return;
 
     float Angle = CombatComponent->GetHitDirection(ImpactPoint);
     FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);
@@ -270,7 +255,7 @@ void AEncounterPlayerBase::HandleOnDead()
 {
     Super::HandleOnDead();
 
-    if (!DeathMontage || !ActionComponent || !GetMesh()->GetAnimInstance()) return;
+    if (!DeathMontage || !ComboComponent || !GetMesh()->GetAnimInstance()) return;
 
     if (!DeathMontage) return;
     PlayAnimMontage(DeathMontage);
@@ -284,16 +269,32 @@ void AEncounterPlayerBase::HandleOnDead()
     GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(DeathEndDelegate, DeathMontage);
 }
 
+void AEncounterPlayerBase::HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults)
+{
+    Super::HandleOnHitDetectionCompleted(bSuccess, HitResults);
+    
+    
+}
+
+bool AEncounterPlayerBase::TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint)
+{
+    if (!DamageableComponent) return false;
+    
+    if (BlockComponent)
+    {
+        if (BlockComponent->CanBlockAttack(DamageInfo.bCanBeBlocked))
+        {
+            BlockComponent->HandleBlockedAttack(DamageInfo.bCanBeParried, DamageCauser, DamageInfo.DamageAmount);
+            return false;
+        }
+    }
+    
+    return DamageableComponent->TakeDamage(DamageCauser, DamageInfo, ImpactPoint);
+}
 
 
 // =============================================================================================================
 // ----------------- Getter and Setters -----------------
 // =============================================================================================================
-
-void AEncounterPlayerBase::OnActionStateChanged(EPlayerActionStates NewState)
-{
-    CurActionState = NewState;
-}
-
 
 

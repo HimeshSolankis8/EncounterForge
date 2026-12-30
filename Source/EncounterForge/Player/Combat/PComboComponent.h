@@ -4,8 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "EncounterForge/Player/Data/PlayerDataTypes.h"
-#include "PlayerActionComponent.generated.h"
+#include "PComboComponent.generated.h"
 
 
 
@@ -16,21 +15,18 @@ class UAnimMontage;
   *  Delegates
   */
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnActionStateChanged, EPlayerActionStates, NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnComboEnd);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnComboWindow);
 
 UCLASS()
-class ENCOUNTERFORGE_API UPlayerActionComponent : public UActorComponent
+class ENCOUNTERFORGE_API UPComboComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
-	UPlayerActionComponent();
-
-	UPROPERTY(BlueprintAssignable)
-	FOnActionStateChanged OnActionStateChanged;
-
-	UPROPERTY(BlueprintAssignable)
+	UPComboComponent();
+	
+	FOnComboEnd ComboEnd;
 	FOnComboWindow OnComboWindow;
 	
 	UFUNCTION()
@@ -45,7 +41,7 @@ private: // References
 
 	TObjectPtr<class AEncounterPlayerBase> OwningPlayer;
 	
-	TObjectPtr<class UAnimInstance> PlayerAnimInstance;
+	TObjectPtr<UAnimInstance> PlayerAnimInstance;
 	
 	TObjectPtr<class UCombatComponent> CombatComponent;
 
@@ -63,9 +59,6 @@ public: // Animations
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> ChargedSwingMontage{};
-	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TMap<FName, UAnimMontage*> AbilityMontages;
 	
 	// Montage Delegates
 
@@ -92,33 +85,25 @@ public: // Inputing Handling Functions
 
 	UFUNCTION()
 	void HandlePrimaryAttackEnd();
-	
-	UFUNCTION()
-	bool AbilityInput(EPlayerAbilities PlayAbilty);
-
 
 	
 private: // Attacks & Abilities
 	
 	bool bSaveCombo = false;
 	
-	void OnAttackEnd() const;
-	
+	void OnAttackEnd();
+	void DoHealing();
+
 	void OnComboWindowOpen();
 	
 	void OnComboWindowClose();
 	
-	void ExecuteDash();
-	void ExecuteGVortex();
-	void ExecuteTwinsoul();
 	
-	void DoHealing();
+
+	
+
 	
 	
-	UFUNCTION()
-	void OnDashDone();
-	
-	EPlayerAbilities CurrentAbility = EPlayerAbilities::EPA_None;
 	
 	
 };

@@ -76,7 +76,7 @@ void UDodgeComponent::OnNotifyBegin(FName NotifyName, const FBranchingPointNotif
 	{
 		if (AEncounterPlayerBase* Chr = Cast<AEncounterPlayerBase>(GetOwner()))
 		{
-			Chr->OnActionStateChanged(EPlayerActionStates::EPAS_Unoccupied);
+			// Chr->OnActionStateChanged(EPlayerActionStates::EPAS_Unoccupied);
 		}
 	}
 }

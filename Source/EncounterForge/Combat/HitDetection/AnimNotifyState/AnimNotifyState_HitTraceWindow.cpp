@@ -1,20 +1,20 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "EncounterForge/Combat/AnimNotify/States/AnimNotifyState_HitTraceWindow.h"
-#include "EncounterForge/Combat/CombatComponent.h"
+#include "AnimNotifyState_HitTraceWindow.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "EncounterForge/Combat/HitDetection/HitDetectionComponent.h"
 
 void UAnimNotifyState_HitTraceWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
 
 	const AActor* Owner = MeshComp ? MeshComp->GetOwner() : nullptr;
-	UCombatComponent* Combat = Owner->GetComponentByClass<UCombatComponent>();
+	UHitDetectionComponent* HitDetectionComponent = Owner->GetComponentByClass<UHitDetectionComponent>();
 
-	if (Owner && Combat)
+	if (Owner && HitDetectionComponent)
 	{
-		Combat->StartHitTraceTick.Broadcast();
+		HitDetectionComponent->StartHitDetectionTick.Broadcast();
 	}
 }
 
@@ -23,10 +23,10 @@ void UAnimNotifyState_HitTraceWindow::NotifyEnd(USkeletalMeshComponent* MeshComp
 	Super::NotifyEnd(MeshComp, Animation, EventReference);
 
 	const AActor* Owner = MeshComp ? MeshComp->GetOwner() : nullptr;
-	UCombatComponent* Combat = Owner->GetComponentByClass<UCombatComponent>();
+	UHitDetectionComponent* HitDetectionComponent = Owner->GetComponentByClass<UHitDetectionComponent>();
 
-	if (Owner && Combat)
+	if (Owner && HitDetectionComponent)
 	{
-		Combat->OnHitTraceEnd();
+		HitDetectionComponent->OnHitDetectionEnd();
 	}
 }

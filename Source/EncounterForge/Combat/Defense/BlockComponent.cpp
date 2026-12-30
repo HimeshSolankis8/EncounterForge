@@ -6,13 +6,6 @@
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 
 
-// Sets default values for this component's properties
-UBlockComponent::UBlockComponent()
-{
-}
-
-
-// Called when the game starts
 void UBlockComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -28,7 +21,6 @@ void UBlockComponent::BeginPlay()
 		AnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UBlockComponent::OnNotifyBegin);
 	}
 }
-
 
 void UBlockComponent::HandleBlockStart()
 {
@@ -74,10 +66,44 @@ void UBlockComponent::OnNotifyBegin(FName NotifyName, const FBranchingPointNotif
 			
 			if (AEncounterPlayerBase* Player = Cast<AEncounterPlayerBase>(GetOwner()))
 			{
-				Player->OnActionStateChanged(EPlayerActionStates::EPAS_Blocking);
+				// Player->OnActionStateChanged(EPlayerActionStates::EPAS_Blocking);
 				return;
 			}
 			return;
 		}
 	}
+}
+
+bool UBlockComponent::CanBlockAttack(bool bIsAttackBlockable) const
+{
+	if (bIsBlocking && bIsAttackBlockable)
+	{
+		return true;
+	}
+	return false;
+}
+
+void UBlockComponent::HandleBlockedAttack(bool bCanParry, AActor* DamageCauser, float DamageAmount)
+{
+	DecreasePoise(DamageAmount * 0.3f);
+	
+	if (Poise <= 0.f)
+	{
+		bIsBlocking = false;
+		OnPoiseCracked.Broadcast();
+	}
+	else
+	{
+		OnBlocking.Broadcast(bCanParry, DamageCauser);
+	}
+}
+
+float UBlockComponent::DecreasePoise(float Amount)
+{
+	return 0.f;
+}
+
+float UBlockComponent::IncreasePoise(float Amount)
+{
+	return 0.f;
 }

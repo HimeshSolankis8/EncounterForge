@@ -64,17 +64,8 @@ void AVeyrathRegular::KickAttack()
 		OnAttackEnd.Broadcast();
 		return;
 	}
-
-	UAnimMontage* Kick = EnemyDefination->AttackMontages.FindRef(TEXT("Kick"));
-	FDamageInfo thisDamageInfo;
-	thisDamageInfo.DamageAmount = 20.f;
-	thisDamageInfo.DamageType = EDamageType::EDT_Melee;
-	thisDamageInfo.bCanBeBlocked = true;
-	thisDamageInfo.bCanBeParried = true;
-
-	if (Kick)
+	if (UAnimMontage* Kick = EnemyDefination->AttackMontages.FindRef(TEXT("Kick")))
 	{
-		CombatComponent->InitializeAttackObject(thisDamageInfo);
 		PlayAnimMontage(Kick);
 
 		FOnMontageEnded KickEndDelegate = FOnMontageEnded::CreateWeakLambda(this,

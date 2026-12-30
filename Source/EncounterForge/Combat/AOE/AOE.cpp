@@ -1,21 +1,21 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "EncounterForge/Combat/AOE/BaseAOE.h"
+#include "EncounterForge/Combat/AOE/AOE.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "DrawDebugHelpers.h"
 
 // Sets default values
-ABaseAOE::ABaseAOE()
+AAOE::AAOE()
 {
 }
 
-bool ABaseAOE::Trigger()
+bool AAOE::Trigger()
 {
 	return false;
 }
 
-void ABaseAOE::ActivateAOE()
+void AAOE::ActivateAOE()
 {
 	if (!AOE) return;
 	
@@ -46,15 +46,15 @@ void ABaseAOE::ActivateAOE()
 
 }
 
-void ABaseAOE::ExecuteAOE()
+void AAOE::ExecuteAOE()
 {
 }
 
-void ABaseAOE::SpawnEffects()
+void AAOE::SpawnEffects()
 {
 }
 
-void ABaseAOE::PlaySound()
+void AAOE::PlaySound()
 {
 }
 
