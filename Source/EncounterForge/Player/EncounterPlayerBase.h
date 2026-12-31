@@ -32,7 +32,7 @@ protected: // Parent Override
 	
 	virtual void HandleOnHitReceived(bool bShouldKnockback, FVector ImpactPoint) override;
 	virtual void HandleOnDead() override;
-	virtual void HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults) override;
+	virtual void Handle_HitDetectedActor(const FHitResult& HitResult) override;
 	
 	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) override;
 	

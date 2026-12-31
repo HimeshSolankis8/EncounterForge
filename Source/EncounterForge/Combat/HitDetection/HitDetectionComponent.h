@@ -8,7 +8,7 @@
 
 // Delegates
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FStartHitDetectionTick);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHitDetectionComplete, bool, bWasSuccess, TArray<FHitResult>&, HitResults);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHitDetectActor, const FHitResult&, HitResults);
 
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -28,7 +28,7 @@ public: // Variables
 	FStartHitDetectionTick StartHitDetectionTick;
 	
 	UPROPERTY(BlueprintCallable, BlueprintAssignable, Category = "A_Hit_Detection")
-	FOnHitDetectionComplete HitDetectionComplete;
+	FOnHitDetectActor HitDetectActor;
 
 	
 protected:
@@ -53,7 +53,7 @@ public: // Functions
 
 protected: // Effects
 
-	void PlayHitEffects(FVector ImpactPoint) const;
+	void PlayHitEffects(const FVector& ImpactPoint) const;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "B_Effects")
 	TObjectPtr<USoundBase> HitImpactSound;
@@ -71,6 +71,5 @@ private:
 	
 	TArray<AActor*> HitDetectedActors;
 	
-	void PerformHitDetection(FVector Start, FVector End) const;
-	
+	void PerformHitDetection(FVector Start, FVector End);
 };

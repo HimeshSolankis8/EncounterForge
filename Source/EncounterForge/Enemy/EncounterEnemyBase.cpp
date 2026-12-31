@@ -3,7 +3,6 @@
 
 #include "EncounterForge/Enemy/EncounterEnemyBase.h"
 
-#include "EncounterForge/Combat/CombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EncounterForge/Enemy/Controller/EnemyAIC.h"
@@ -29,10 +28,10 @@ void AEncounterEnemyBase::HandleOnHitReceived(bool bShouldKnockback, FVector Imp
 {
 	Super::HandleOnHitReceived(bShouldKnockback, ImpactPoint);
 
-	if (!EnemyDefination->HitReactMontage || !CombatComponent) return;
-
-	float Angle = CombatComponent->GetHitDirection(ImpactPoint);
-	FName SectionName = CombatComponent->GetHitDirectionNameByAngle(Angle);
+	if (!EnemyDefination->HitReactMontage) return;
+	
+	FName SectionName = DamageableComponent->
+		GetHitDirectionNameByAngle(DamageableComponent->GetHitDirection(ImpactPoint));
 
 	if (GetMesh()->GetAnimInstance())
 	{

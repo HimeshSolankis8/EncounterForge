@@ -30,6 +30,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	
+	void RagDollDeath() const;
+	
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	ETeamType MyTeam = ETeamType::ETT_A;
 	
@@ -53,20 +55,15 @@ protected:
 	class UHitDetectionComponent* HitDetectionComponent;
 	
 	UFUNCTION()
-	virtual void HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults);
+	virtual void Handle_HitDetectedActor(const FHitResult& HitResults);
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	class UStaminaComponent* StaminaComponent;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
-	class UCombatComponent* CombatComponent;
 	
 public:
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	FORCEINLINE UDamageableComponent* GetDamageable() const { return DamageableComponent; }
-	
-	UFUNCTION(BlueprintPure, Category = "Combat")
-	FORCEINLINE UCombatComponent* GetCombat() const { return CombatComponent; }
 	
 private: // Character Push Private
 	
@@ -79,14 +76,14 @@ private: // Character Push Private
 	UPROPERTY(EditAnywhere, Category = "Character Push")
 	TObjectPtr<UCurveFloat> Curve;
 	
-	void ApplyPlayRate(float Time);
+	void ApplyPlayRate(float Time) const;
 	bool IsValidPushLocation(const FVector& Location, TArray<FHitResult> Hits) const;
 	
 	UFUNCTION()
 	void HandlePushChrUpdate(float Alpha);
 	
 	UFUNCTION()
-	void HandlePushChrFinished();
+	void HandlePushChrFinished() const;
 
 public: // Character Push Public
 	
@@ -110,16 +107,9 @@ public: // Interface Implementations
 	//========================================================
 	// Damageable Interface 
 	
-	// This function will be called when the character takes damage
 	virtual bool TakeDamage(AActor* DamageCauser, const FDamageInfo& DamageInfo, FVector ImpactPoint) override;
-
-	// Returns the current health percentage of the character
 	virtual float GetHealth() const override;
-
-	// Returns true if the character is dead, false otherwise
 	virtual bool IsDead() const override;
-
-	// Sets whether the character should be interrupted when taking damage and whether it should be invincible
 	virtual void SetShouldInterrupt(bool bInShouldInterrupt) override;
 	virtual void SetShouldInvincible(bool bInShouldInvincible) override;
 

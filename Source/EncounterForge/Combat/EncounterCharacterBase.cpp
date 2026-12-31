@@ -3,12 +3,10 @@
 
 #include "EncounterCharacterBase.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
-#include "EncounterForge/Combat/CombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimInstance.h"
-#include "Defense/BlockComponent.h"
 #include "HitDetection/HitDetectionComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -24,7 +22,6 @@ AEncounterCharacterBase::AEncounterCharacterBase()
 {
 	//Create Components
 	DamageableComponent = CreateDefaultSubobject<UDamageableComponent>(TEXT("DamageableComponent"));
-	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 	PushCharacterTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("PushCharacterTimeline"));
 	HitDetectionComponent = CreateDefaultSubobject<UHitDetectionComponent>(TEXT("HitDetectionComponent"));
 	StaminaComponent = CreateDefaultSubobject<UStaminaComponent>(TEXT("StaminaComponent"));
@@ -44,7 +41,7 @@ void AEncounterCharacterBase::BeginPlay()
 
 	if (HitDetectionComponent)
 	{
-		HitDetectionComponent->HitDetectionComplete.AddDynamic(this, &AEncounterCharacterBase::HandleOnHitDetectionCompleted);
+		HitDetectionComponent->HitDetectActor.AddDynamic(this, &AEncounterCharacterBase::Handle_HitDetectedActor);
 	}
 	
 	if (Curve)
@@ -61,6 +58,12 @@ void AEncounterCharacterBase::BeginPlay()
 		
 		PushCharacterTimeline->SetTimelineLengthMode(TL_LastKeyFrame);
 	}
+}
+
+void AEncounterCharacterBase::RagDollDeath() const
+{
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	GetMesh()->SetSimulatePhysics(true);
 }
 
 
@@ -143,7 +146,7 @@ void AEncounterCharacterBase::PushCharacter(FVector Start, FVector End, float Ti
 	PushCharacterTimeline->PlayFromStart();
 }
 
-void AEncounterCharacterBase::ApplyPlayRate(float Time)
+void AEncounterCharacterBase::ApplyPlayRate(float Time) const
 {
 	const float CurveLength = PushCharacterTimeline->GetTimelineLength();
 	const float SafeDuration = FMath::Max(Time, 0.01f);  
@@ -177,7 +180,7 @@ void AEncounterCharacterBase::HandlePushChrUpdate(float Alpha)
 	SetActorLocation(NewLocation);
 }
 
-void AEncounterCharacterBase::HandlePushChrFinished()
+void AEncounterCharacterBase::HandlePushChrFinished() const
 {
 	OnPushCharacterFinished.Broadcast();
 }
@@ -274,22 +277,14 @@ void AEncounterCharacterBase::HandleOnHitReceived(bool bShouldKnockback, FVector
 
 void AEncounterCharacterBase::HandleOnDead()
 {
-	// Handle death event here
+	// Common Death Handle
 	GetCharacterMovement()->StopMovementImmediately();
-	
-	// Stop all montages when the character dies
-	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
-	{
-		AnimInstance->StopAllMontages(0.0f);
-	}
-
-	// Disable character movement when dead and Give the character physics simulation to ragdoll
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
-	GetMesh()->SetSimulatePhysics(true);
 	
+	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
+		AnimInstance->StopAllMontages(0.0f);
 }
 
-void AEncounterCharacterBase::HandleOnHitDetectionCompleted(bool bSuccess, TArray<FHitResult>& HitResults)
+void AEncounterCharacterBase::Handle_HitDetectedActor(const FHitResult& HitResults)
 {
 }

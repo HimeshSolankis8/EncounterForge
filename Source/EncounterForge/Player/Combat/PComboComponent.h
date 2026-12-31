@@ -18,20 +18,14 @@ class UAnimMontage;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnComboEnd);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnComboWindow);
 
-UCLASS()
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class ENCOUNTERFORGE_API UPComboComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
-	UPComboComponent();
-	
+	UPROPERTY(BlueprintAssignable)
 	FOnComboEnd ComboEnd;
-	FOnComboWindow OnComboWindow;
-	
-	UFUNCTION()
-	void OnComboWindowPressed();
-
 
 protected:
 	virtual void BeginPlay() override;
@@ -40,11 +34,7 @@ protected:
 private: // References
 
 	TObjectPtr<class AEncounterPlayerBase> OwningPlayer;
-	
-	TObjectPtr<UAnimInstance> PlayerAnimInstance;
-	
-	TObjectPtr<class UCombatComponent> CombatComponent;
-
+	UAnimInstance* PlayerAnimInstance;
 	
 public: // Animations
 	
@@ -52,51 +42,47 @@ public: // Animations
 	TObjectPtr<UAnimMontage> HealingMontage{};
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TArray<UAnimMontage*> PrimaryComboMontages;
+	TArray<UAnimMontage*> ComboMontages;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> AirSwingMontage{};
-	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
-	TObjectPtr<UAnimMontage> ChargedSwingMontage{};
-	
-	// Montage Delegates
 
+public: // Inputing Handling Functions
+
+	UFUNCTION()
+	void HandleHealing() const;
+
+	UFUNCTION()
+	void HandleComboStart();
+	
+	UFUNCTION()
+	void HandleComboSave() const;
+	
+	void OnJumpAttack() const;
+
+private: // Attacks & Abilities
+	
+	bool bSaveCombo = false;
+	
+	void OnComboEnd() const;
+	void DoHealing() const;
+
+	FOnComboWindow OnComboWindow;
+	
+	void OnComboWindowOpen();
+	void OnComboWindowClose();
+	
+	UFUNCTION()
+	void OnComboWindowPressed();
+
+	UFUNCTION()
+	void HandleComboEnd() const;
+	
 	UFUNCTION()
 	void OnNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
 
 	UFUNCTION()
 	void OnNotifyEnd(FName NotifyName, const FBranchingPointNotifyPayload& Payload);
-	
-
-public: // Inputing Handling Functions
-
-	UFUNCTION()
-	void HandleHealing();
-
-	UFUNCTION()
-	void HandlePrimaryAttackStart();
-
-	UFUNCTION()
-	void HandleJumpAttack();
-
-	UFUNCTION()
-	void HandlePrimaryAttackCombo();
-
-	UFUNCTION()
-	void HandlePrimaryAttackEnd();
-
-	
-private: // Attacks & Abilities
-	
-	bool bSaveCombo = false;
-	
-	void OnAttackEnd();
-	void DoHealing();
-
-	void OnComboWindowOpen();
-	
-	void OnComboWindowClose();
 	
 	
 

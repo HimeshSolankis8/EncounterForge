@@ -4,9 +4,8 @@
 #include "EncounterForge/Enemy/Archetypes/VeyrathRegular.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
 #include "Components/WidgetComponent.h"
-#include "KismetAnimationLibrary.h"
 #include "Animation/AnimInstance.h"
-#include "EncounterForge/Combat/CombatComponent.h"
+#include "EncounterForge/Combat/HitDetection/HitDetectionComponent.h"
 #include "EncounterForge/Widgets/HealthWidget.h"
 
 AVeyrathRegular::AVeyrathRegular()
@@ -66,16 +65,14 @@ void AVeyrathRegular::KickAttack()
 	}
 	if (UAnimMontage* Kick = EnemyDefination->AttackMontages.FindRef(TEXT("Kick")))
 	{
+		HitDetectionComponent->InitHitDetection();
+		
 		PlayAnimMontage(Kick);
-
 		FOnMontageEnded KickEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
 			[this](UAnimMontage* NewMontage, bool bInterrupted)
 			{
 				OnAttackEnd.Broadcast();
 			});
-
-
-		// Must be called AFTER Montage_Play
 		GetEnemyAnimInstance()->Montage_SetEndDelegate(KickEndDelegate, Kick);
 	}
 }

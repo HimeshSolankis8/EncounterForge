@@ -73,4 +73,11 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	float IncreaseHealth(float Amount);
+	
+	UFUNCTION(BlueprintCallable, Category = "Helper")
+	float GetHitDirection(const FVector& ImpactPoint) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Helper")
+	FName GetHitDirectionNameByAngle(float Angle);
+	
 };

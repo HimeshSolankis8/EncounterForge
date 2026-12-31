@@ -3,7 +3,6 @@
 
 #include "PAbilitiesComponent.h"
 
-#include "Components/CapsuleComponent.h"
 #include "EncounterForge/Combat/AOE/AOE.h"
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -41,21 +40,18 @@ bool UPAbilitiesComponent::AbilityInput(EPlayerAbilities PlayAbilty)
 	if (!CanActivateAbility() || PlayAbilty == EPlayerAbilities::EPA_None) return false;
 	
 	bool bAbilityActivated = false;
-	switch (PlayAbilty)
+	
+	if (PlayAbilty == EPlayerAbilities::EPA_Dash)
 	{
-	case EPlayerAbilities::EPA_Dash:
 		bAbilityActivated = TryToActivate_Dash();
-		break;
-	case EPlayerAbilities::EPA_TwinSoul:
+	}
+	else if (PlayAbilty == EPlayerAbilities::EPA_TwinSoul)
+	{
 		bAbilityActivated = TryToActivate_TwinSoul();
-		break;
-	case EPlayerAbilities::EPA_GVortex:
+	}
+	else if (PlayAbilty == EPlayerAbilities::EPA_GVortex)
+	{
 		bAbilityActivated = TryToActivate_GVortex();
-		break;
-	case EPlayerAbilities::EPA_None:
-		break;
-	case EPlayerAbilities::EPA_MAX:
-		break;
 	}
 	
 	return bAbilityActivated;
@@ -96,15 +92,16 @@ void UPAbilitiesComponent::ExecuteDash()
 	const FVector ValidPushLocation =
 		Player->GetFurthestValidLocationAlongRoute(
 			Player->GetActorLocation(), 
-			Player->GetPushToLocation(600.f)
+			Player->GetPushToLocation(DashDistance)
 			);
 	
 	Player->RotateToTarget(ValidPushLocation);
-	Player->PushCharacter(Player->GetActorLocation(), ValidPushLocation, 0.4f);
+	Player->PushCharacter(Player->GetActorLocation(), ValidPushLocation, DashTime);
 }
 
 void UPAbilitiesComponent::OnDashAbilityCompleted() 
 {
+	Player->OnPushCharacterFinished.RemoveAll(this);
 	OnAbilityFinished();
 }
 
@@ -147,14 +144,6 @@ void UPAbilitiesComponent::ExecuteTwinsoul()
 	
 		AuroraClone = GetWorld()->SpawnActor<AEncounterCharacterBase>
 			(AuroraCloneClass, Location, Rotation, SpawnParams);
-		
-		
-		const float CupsHalfHeigth = AuroraClone->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-		const FVector FinalLocation =
-			AuroraClone->GetActorLocation()
-			+ FVector(0.f, 0.f, CupsHalfHeigth);
-		
-		AuroraClone->SetActorLocation(FinalLocation);
 	}
 }
 
@@ -175,7 +164,7 @@ bool UPAbilitiesComponent::TryToActivate_GVortex()
 		OnGVortexAbilityCompleted();
 	});
 	AnimInstance->Montage_SetEndDelegate(AbilityEndDelegate, GVortex_AbilityMontage);
-	
+	Player->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
 	
 	// Prepare GVortex AOE to Use on Execute
 	
@@ -196,6 +185,8 @@ bool UPAbilitiesComponent::TryToActivate_GVortex()
 			Player->GetMesh(),
 			FAttachmentTransformRules::SnapToTargetNotIncludingScale,
 			ChestSocket);
+		
+		GVortexAOE->AOE_DetectActors.AddDynamic(this, &ThisClass::GVortexAOE_GiveDamage);
 	}
 
 	Player->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
@@ -212,8 +203,26 @@ void UPAbilitiesComponent::ExecuteGVortex()
 	}
 }
 
+void UPAbilitiesComponent::GVortexAOE_GiveDamage(TArray<AActor*> OutActors)
+{
+	for (AActor* HitActor : OutActors)
+	{
+		if (IDamageable* IDamage = Cast<IDamageable>(HitActor))
+		{
+			GVortexDamageInfo.bShouldForceInterrupt = true;
+			GVortexDamageInfo.bShouldknockback = true;
+			GVortexDamageInfo.DamageAmount = 100.f;
+			GVortexDamageInfo.DamageType = EDamageType::EDT_Explosive;
+			
+			IDamage->TakeDamage(Player, GVortexDamageInfo, FVector::ZeroVector);
+		}
+	}
+}
+
 void UPAbilitiesComponent::OnGVortexAbilityCompleted()
 {
+	Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	GVortexAOE->AOE_DetectActors.RemoveAll(this);
 	GVortexAOE = nullptr;
 	OnAbilityFinished();
 }
@@ -224,26 +233,19 @@ void UPAbilitiesComponent::OnGVortexAbilityCompleted()
 
 void UPAbilitiesComponent::OnNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& Payload)
 {
-	if (NotifyName == TEXT("ExecuteAbility"))
+	if (NotifyName == TEXT("ExecuteDASH"))
 	{
-		switch (CurrentActiveAbility)
-		{
-		case EPlayerAbilities::EPA_None:
-			OnAbilityFinished();
-			
-		case EPlayerAbilities::EPA_Dash:
-			ExecuteDash();
-			
-		case EPlayerAbilities::EPA_TwinSoul:
-			ExecuteTwinsoul();
-			
-		case EPlayerAbilities::EPA_GVortex:
-			ExecuteGVortex();
-			
-		case EPlayerAbilities::EPA_MAX:
-			break;
-		}
+		ExecuteDash();
 	}
+	else if (NotifyName == TEXT("ExecuteTWINSOUL"))
+	{
+		ExecuteTwinsoul();
+	}
+	else if (NotifyName == TEXT("ExecuteGVORTEX"))
+	{
+		ExecuteGVortex();
+	}
+		
 }
 
 

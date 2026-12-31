@@ -73,7 +73,7 @@ void UHitDetectionComponent::SecondaryHitDetectionTick()
 	OnHitDetectionEnd();
 }
 
-void UHitDetectionComponent::PerformHitDetection(FVector Start, FVector End) const
+void UHitDetectionComponent::PerformHitDetection(FVector Start, FVector End)
 {
 	// Define the object types to trace against (e.g., pawns and physics bodies)
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
@@ -88,7 +88,7 @@ void UHitDetectionComponent::PerformHitDetection(FVector Start, FVector End) con
 	TArray<FHitResult> HitResults;
 
 	// Perform the Sphere Trace Multi by Channel
-	const bool bHit = UKismetSystemLibrary::SphereTraceMultiForObjects(
+	UKismetSystemLibrary::SphereTraceMultiForObjects(
 		GetWorld(),
 		Start,
 		End,
@@ -100,10 +100,18 @@ void UHitDetectionComponent::PerformHitDetection(FVector Start, FVector End) con
 		HitResults,
 		true // bIgnoreSelf
 	);
-	HitDetectionComplete.Broadcast(bHit, HitResults);
+	
+	for (auto Hit : HitResults)
+	{
+		AActor* Actor = Hit.GetActor();
+		if (!Actor || HitDetectedActors.Contains(Actor)) continue;
+		
+		HitDetectedActors.Add(Actor);
+		HitDetectActor.Broadcast(Hit);
+	}
 }
 
-void UHitDetectionComponent::PlayHitEffects(FVector ImpactPoint) const
+void UHitDetectionComponent::PlayHitEffects(const FVector& ImpactPoint) const
 {
 	if (HitImpactParticle)
 	{

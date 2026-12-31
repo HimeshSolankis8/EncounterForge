@@ -67,3 +67,33 @@ float UDamageableComponent::IncreaseHealth(float Amount)
 
 	return Health;
 }
+
+float UDamageableComponent::GetHitDirection(const FVector& ImpactPoint) const
+{
+	if (!GetOwner()) return 0.f;
+	
+	// Impact point relative to the actor: X = forward, Y = right
+	const FVector LocalHit =
+		GetOwner()->GetActorTransform().InverseTransformPositionNoScale(ImpactPoint);
+
+	// Range -180..180, positive = right, negative = left
+	return FMath::RadiansToDegrees(FMath::Atan2(LocalHit.Y, LocalHit.X));
+}
+
+FName UDamageableComponent::GetHitDirectionNameByAngle(float Angle)
+{
+	// Determine the hit direction based on the angle
+	if (Angle >= -45.0f && Angle <= 45.0f)
+	{
+		return FName("FWD");
+	}
+	if (Angle > 45.0f && Angle < 135.0f)
+	{
+		return FName("Right");
+	}
+	if (Angle < -45.0f && Angle > -135.0f)
+	{
+		return FName("Left");
+	}
+	return FName("BWD");
+}

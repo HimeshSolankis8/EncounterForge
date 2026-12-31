@@ -4,24 +4,19 @@
 #include "EncounterForge/Combat/AOE/AOE.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "DrawDebugHelpers.h"
+#include "NiagaraFunctionLibrary.h"
+#include "Kismet/GameplayStatics.h"
 
-// Sets default values
-AAOE::AAOE()
+void AAOE::Trigger()
 {
+	ExecuteAOE();
 }
 
-bool AAOE::Trigger()
+void AAOE::ActivateAOE() const
 {
-	return false;
-}
-
-void AAOE::ActivateAOE()
-{
-	if (!AOE) return;
-	
 	if (DebugAOESphere) 
 	{
-		DrawDebugSphere(GetWorld(), GetActorLocation(), AOE->AOERadius, 12, FColor::Cyan);
+		DrawDebugSphere(GetWorld(), GetActorLocation(), AOERadius, 12, FColor::Cyan);
 	}
 
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
@@ -29,32 +24,45 @@ void AAOE::ActivateAOE()
 	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_PhysicsBody));
 
 	TArray<AActor*> ActorsToIgnore;
-	if (!AOE->bShouldOwnerAffect) { ActorsToIgnore.Add(GetInstigator()); }
+	if (!bShouldOwnerAffect) { ActorsToIgnore.Add(GetInstigator()); }
 	
 	TArray<AActor*> OutActors;
 
 	const bool bHit = UKismetSystemLibrary::SphereOverlapActors(
 		this,                                
 		GetActorLocation(),      
-		AOE->AOERadius,                               
+		AOERadius,                               
 		ObjectTypes,
 		nullptr,
 		ActorsToIgnore, 
 		OutActors);
 
-	if (bHit) { OnAOESphereOverlapActors.Broadcast(OutActors); }
-
+	if (bHit) { AOE_DetectActors.Broadcast(OutActors); }
 }
 
 void AAOE::ExecuteAOE()
 {
+	ActivateAOE();
+	PlayBlastEffects();
 }
 
-void AAOE::SpawnEffects()
+void AAOE::PlayBlastEffects() const
 {
-}
-
-void AAOE::PlaySound()
-{
+	if (BlastSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, BlastSound, GetActorLocation());
+	}
+	if (BlastNiagara)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation
+			(this, BlastNiagara, GetActorLocation(), GetActorRotation());
+		return;
+	}
+	else if (BlastParticle)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation
+			(this, BlastParticle, GetActorLocation(), GetActorRotation());
+		return;
+	}
 }
 

@@ -4,16 +4,7 @@
 #include "EncounterForge/Player/Combat/PComboComponent.h"
 #include "EncounterForge/Player/EncounterPlayerBase.h"
 #include "Animation/AnimInstance.h"
-#include "Components/CapsuleComponent.h"
-#include "EncounterForge/Combat/CombatComponent.h"
 #include "EncounterForge/Combat/Damageable/DamageableComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
-
-
-UPComboComponent::UPComboComponent()
-{
-}
 
 void UPComboComponent::BeginPlay()
 {
@@ -21,12 +12,9 @@ void UPComboComponent::BeginPlay()
 	if (GetOwner())
 	{
 		OwningPlayer = Cast<AEncounterPlayerBase>(GetOwner());
-		
 		if (OwningPlayer)
 		{
 			PlayerAnimInstance = OwningPlayer->GetMesh()->GetAnimInstance();
-			CombatComponent = OwningPlayer->GetCombat();
-			
 			if (PlayerAnimInstance)
 			{
 				PlayerAnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UPComboComponent::OnNotifyBegin);
@@ -41,7 +29,7 @@ void UPComboComponent::BeginPlay()
 // ----------------- Input Handlers -----------------
 // =============================================================================================================
 
-void UPComboComponent::HandleHealing()
+void UPComboComponent::HandleHealing() const
 {
 	if (!OwningPlayer || !HealingMontage) return;
 
@@ -52,52 +40,33 @@ void UPComboComponent::HandleHealing()
 
 }
 
-void UPComboComponent::HandlePrimaryAttackStart()
+void UPComboComponent::HandleComboStart()
 {
-	if (!OwningPlayer || PrimaryComboMontages.IsEmpty()) return;
+	if (!OwningPlayer || ComboMontages.IsEmpty()) return;
 
 	if (PlayerAnimInstance)
 	{
-		UAnimMontage* CurAttack = PrimaryComboMontages[FMath::RandRange(0, PrimaryComboMontages.Num() - 1)];
+		UAnimMontage* CurAttack = ComboMontages[FMath::RandRange(0, ComboMontages.Num() - 1)];
 		
 		OwningPlayer->PlayAnimMontage(CurAttack);
-
 		FOnMontageEnded PrimaryAttackEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
 			[this](UAnimMontage* NewMontage, bool bInterrupted)
 			{
-				HandlePrimaryAttackEnd();
+				HandleComboEnd();
 			});
-
 		// Must be called AFTER Montage_Play
 		PlayerAnimInstance->Montage_SetEndDelegate(PrimaryAttackEndDelegate, CurAttack);
 	}
 }
 
-void UPComboComponent::HandleJumpAttack()
-{
-	if (!OwningPlayer || !AirSwingMontage || !PlayerAnimInstance) return;
-
-	OwningPlayer->PlayAnimMontage(AirSwingMontage);
-
-	FOnMontageEnded JumpAttackEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
-		[this](UAnimMontage* NewMontage, bool bInterrupted)
-		{
-			OnAttackEnd();
-		});
-
-	// Must be called AFTER Montage_Play
-	PlayerAnimInstance->Montage_SetEndDelegate(JumpAttackEndDelegate, AirSwingMontage);
-}
-
-void UPComboComponent::HandlePrimaryAttackCombo()
+void UPComboComponent::HandleComboSave() const
 {
 	OnComboWindow.Broadcast();
 }
 
-void UPComboComponent::HandlePrimaryAttackEnd()
-{
-	OnAttackEnd();
-}
+// =============================================================================================================
+// ----------------- Executors -----------------
+// =============================================================================================================
 
 void UPComboComponent::OnComboWindowPressed()
 {
@@ -113,34 +82,46 @@ void UPComboComponent::OnComboWindowOpen()
 void UPComboComponent::OnComboWindowClose()
 {
 	OnComboWindow.RemoveAll(this);
-	
 	if (!bSaveCombo)
 	{
 		if (PlayerAnimInstance)
 		{
 			PlayerAnimInstance->StopAllMontages(0.2f);
 		}
-			
 	}
 }
 
-// =============================================================================================================
-// ----------------- Executors -----------------
-// =============================================================================================================
+void UPComboComponent::OnJumpAttack() const
+{
+	if (!OwningPlayer || !AirSwingMontage || !PlayerAnimInstance) return;
 
-void UPComboComponent::OnAttackEnd() 
+	OwningPlayer->PlayAnimMontage(AirSwingMontage);
+	FOnMontageEnded JumpAttackEndDelegate = FOnMontageEnded::CreateWeakLambda(this,
+		[this](UAnimMontage* NewMontage, bool bInterrupted)
+		{
+			OnComboEnd();
+		});
+	// Must be called AFTER Montage_Play
+	PlayerAnimInstance->Montage_SetEndDelegate(JumpAttackEndDelegate, AirSwingMontage);
+}
+
+void UPComboComponent::HandleComboEnd() const
+{
+	OnComboEnd();
+}
+
+void UPComboComponent::OnComboEnd() const
 {
 	ComboEnd.Broadcast();
 }
 
-void UPComboComponent::DoHealing()
+void UPComboComponent::DoHealing() const
 {
 	if (!OwningPlayer || !OwningPlayer->GetDamageable()) return;
 
 	OwningPlayer->GetDamageable()->IncreaseHealth(10.f);
 	ComboEnd.Broadcast();
 }
-
 
 // =============================================================================================================
 // ----------------- Delegates -----------------
